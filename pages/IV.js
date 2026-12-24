@@ -1,0 +1,408 @@
+import React, { useState, useEffect, useRef } from 'react';
+import Head from 'next/head';
+
+// ---- EDIT HERE: menu, prices, shots, hours ----
+const VITS = ['B complex', 'Vitamin B12', 'Vitamin C'];
+const MEDS_NOTE = 'Includes medication. The clinician decides whether it is right for you.';
+// aka = the short line under the name. Pictures: /public/iv/<photo or id>.jpg, with the name printed on the bag,
+// so a renamed drip needs a new picture. consult: true = needs a consultation before it can be booked.
+const DRIPS = [
+  { id: 'hydrate', group: 'Everyday', name: 'Hydrate', aka: 'Fluids and electrolytes', price: 240, line: 'Fluids in. Feet up.', has: ['IV fluids', 'Electrolytes'] },
+  { id: 'energize', group: 'Everyday', name: 'Energize', aka: 'Energy', price: 290, line: 'B vitamins and C for the days that don’t end.', has: VITS },
+  { id: 'myers', group: 'Everyday', name: 'Myers’ Cocktail', aka: 'Vitamins and magnesium', price: 290, line: 'The classic, in one bag.', has: [...VITS, 'Magnesium'] },
+  { id: 'cleanse', group: 'Everyday', name: 'Cleanse', aka: 'A fresh start', price: 290, line: 'Overdid it lately? Start fresh.', has: ['Full ingredient list coming soon'] },
+  { id: 'defend', group: 'Everyday', name: 'Defend Immunity', aka: 'Vitamin C and glutathione', price: 290, line: 'Backup for cold season.', has: [...VITS, 'Glutathione'] },
+  { id: 'glow', group: 'Everyday', name: 'Glow', aka: 'Beauty', price: 290, line: 'Biotin, vitamin C and glutathione. Skin day.', has: [...VITS, 'Biotin', 'Glutathione'] },
+  { id: 'hangover', group: 'Bounce back', name: 'Hangover', aka: 'The morning after', price: 290, line: 'Last night was fun. This is for today.', has: [...VITS, 'Anti-nausea medication', 'Anti-inflammatory medication'], note: MEDS_NOTE },
+  { id: 'settle', group: 'Bounce back', name: 'Settle', aka: 'Upset stomach', price: 290, line: 'Easy on the stomach. Nothing to swallow.', has: [...VITS, 'Antacid', 'Anti-nausea medication'], note: MEDS_NOTE + ' See a doctor first if you have a high fever, blood, severe pain, or can’t keep fluids down for a day.' },
+  { id: 'migraine', group: 'Bounce back', name: 'Migraine Relief', aka: 'Magnesium and B12', price: 340, line: 'A quiet chair and a slow drip.', has: ['Vitamin B12', 'Magnesium', 'Anti-nausea medication', 'Anti-inflammatory medication', 'Diphenhydramine'], note: MEDS_NOTE + ' Diphenhydramine can make you drowsy, so plan a ride home. A sudden, severe headache needs emergency care, not a drip.' },
+  { id: 'prefast', group: 'Fast and train', name: 'Pre-Fast', aka: 'Before a fast', price: 240, line: 'Fill up today. Fast tomorrow.', has: ['IV fluids', 'Electrolytes', 'B vitamins'] },
+  { id: 'postfast', group: 'Fast and train', name: 'Post-Fast', aka: 'After a fast', price: 240, line: 'Fast’s over. Welcome back.', has: ['IV fluids', 'Electrolytes', 'Vitamins'] },
+  { id: 'recovery', group: 'Fast and train', name: 'Recovery', aka: 'After a workout', price: 340, line: 'You did the work. Now sit down.', has: [...VITS, 'Magnesium', 'MIC', 'Glutathione'] },
+  { id: 'defendmax', group: 'Specialty', name: 'Defend Immunity Max', aka: 'High-dose vitamin C', price: 360, line: 'Defend Immunity, turned all the way up.', has: ['B complex', 'Vitamin B12', 'High-dose vitamin C', 'High-dose glutathione', 'Zinc'], note: 'High-dose vitamin C may need a blood test (G6PD) first.' },
+  { id: 'allin', group: 'Specialty', name: 'All-Inclusive', aka: 'The full vitamin mix', price: 360, line: 'Can’t pick one? Take them all.', has: [...VITS, 'MIC', 'Magnesium', 'Glutathione', 'Biotin', 'Zinc'] },
+  { id: 'nad-1', photo: 'nad', level: 'Starter', mins: 90, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 480, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, starter dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
+  { id: 'nad-2', photo: 'nad', level: 'Mid', mins: 180, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 780, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, mid dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
+  { id: 'nad-3', photo: 'nad', level: 'High', mins: 240, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 960, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, high dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
+  { id: 'recharge', group: 'Specialty', name: 'Recharge', aka: 'Niagen', price: 780, line: 'The shorter sit. In and out in about an hour.', has: ['Niagen (nicotinamide riboside)'], note: 'The clinician sets your dose.' },
+  { id: 'restore', group: 'Specialty', name: 'Restore', aka: 'Iron', price: 480, consult: true, line: 'For low iron, confirmed by a blood test.', has: ['IV iron', 'At least 30 minutes of monitoring afterward'], note: 'You need recent blood work and the clinician’s approval first. Iron can cause serious allergic reactions, so it starts with a consultation. The $100 fee goes toward your IV.' },
+];
+const dripName = (d) => d.name + (d.level ? ', ' + d.level.toLowerCase() : '');
+// Memberships: covers = which drips a plan pays for.
+const PLANS = [
+  { id: 'one', name: 'Monthly', price: 260, per: '1 drip a month', pick: 'Any drip up to $290', save: 'Save up to $55 a month', covers: (d) => d.price <= 290 },
+  { id: 'two', name: 'Twice monthly', price: 480, per: '2 drips a month', pick: 'Any drips up to $290', save: 'Save up to $125 a month', covers: (d) => d.price <= 290, top: true },
+  { id: 'nad', name: 'NAD+ monthly', price: 420, per: '1 NAD+ drip a month', pick: 'Starter dose', save: 'Save up to $85 a month', covers: (d) => d.id === 'nad-1' },
+];
+const PLAN_PERKS = ['One free $25 boost every month', 'Unused drips roll over one month', 'No minimum, cancel any time'];
+const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
+const IN_DRIP = ['Vitamin C']; // goes into the drip, not given as a shot
+const shotLabel = (s) => s + (IN_DRIP.includes(s) ? ' (in your drip)' : ' shot');
+// One calendar, three services. Each has its own hours and spots, so a booked IV never blocks a spray tan.
+// hours: [opening hour, closing hour] by weekday (0 = Sunday); every: minutes between start times;
+// mins: how long a visit holds its spot (a drip's own mins wins); spots: visits at one time.
+const SALON = { 0: [10, 21], 1: [10, 20], 2: [10, 20], 3: [10, 20], 4: [10, 20], 5: [10, 21], 6: [10, 21] };
+const SPRAY = { 0: [15, 17], 1: [15, 17], 2: [15, 17], 3: [15, 17], 4: [15, 17], 5: [15, 17], 6: [15, 17] };
+const SERVICES = {
+  iv: { name: 'IV drip', hours: SALON, every: 30, mins: 60, spots: 3 },
+  spray: { name: 'Spray tan', hours: SPRAY, every: 15, mins: 15, spots: 1, price: 75, pack: { count: 3, price: 200 } }, // about 10 minutes, plus time to change
+  consult: { name: 'Consultation', hours: SALON, every: 30, mins: 30, spots: 1, price: 100 }, // phone call; the fee is a credit toward an IV
+};
+// Health form shown after an IV is booked. Draft questions: the clinician must approve them.
+// Answers are medical records. Only send them to a system the medical practice approves for health information.
+const HEALTH = [
+  ['reaction', 'Have you ever had a bad reaction to an IV, vitamin or injection?'],
+  ['heart', 'Do you have heart, kidney or liver problems, or high blood pressure?'],
+  ['g6pd', 'Have you been told you have G6PD deficiency?'],
+  ['pregnant', 'Are you pregnant, trying to be, or breastfeeding?'],
+  ['blood', 'Do you take blood thinners or have a bleeding problem?'],
+];
+const MONTHS_AHEAD = 3;
+// Turn on only once sendBooking really delivers requests to the salon.
+const BOOKING_LIVE = false;
+// Unlisted preview: hides the page from search engines and shows the notice bar. Set to false at launch.
+const HIDDEN = true;
+async function sendBooking() { /* connect the booking system here */ }
+// ------------------------------------------------
+
+const GROUPS = ['Everyday', 'Bounce back', 'Fast and train', 'Specialty'];
+const HOME = process.env.NEXT_PUBLIC_HOME || '';
+const PHONE = '718-375-2167';
+const money = (n) => '$' + n;
+const clock = (m) => { const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const longDate = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+const css = `
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px;color-scheme:light}
+body{background:#F8F3EE;color:#1a1a1a;font:400 15px/1.9 'Century Gothic','Raleway',Arial,sans-serif;overflow-x:clip;letter-spacing:.02em}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid #A67840;outline-offset:3px}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:0 auto}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fff;border-bottom:1px solid rgba(201,147,90,.2)}
+.pv{background:#1a1a1a;color:#fff;font-size:14px;padding-block:9px;text-align:center}
+.nav .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.nav img{height:56px;width:auto;display:block}.links{display:flex;align-items:center;gap:28px;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
+.links a:not(.gold):hover{color:#A67840}
+.gold,.line{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 30px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;text-align:center;line-height:1.5;transition:transform .3s,box-shadow .3s}.gold{border:0;background:linear-gradient(135deg,#C9935A,#A67840);color:#fff;font-weight:700}
+.gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(134,87,43,.3)}.gold:disabled{background:#d9cdc1;color:#6b5f54;transform:none;box-shadow:none;cursor:not-allowed}
+.line{border:1px solid #C9935A;background:none;color:#A67840}.line:hover{background:#C9935A;color:#fff}
+h1,h2,h3{font-weight:400;line-height:1.2;text-wrap:balance}h1{font-size:clamp(38px,5.2vw,64px)}h2{font-size:clamp(35px,4vw,48px)}h1 em,h2 em{display:block;font-style:italic;font-size:inherit;color:#C9935A}
+.eye{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:#C9935A;margin-bottom:12px}.eye::before{content:'';display:block;width:55px;height:1px;background:#C9935A;margin-bottom:20px}
+.hero{background:#F8F3EE;text-align:center;padding:64px 0 28px;overflow:hidden}.hero .eye::before{margin-inline:auto}
+.hero p:not(.eye){margin:16px auto 26px;max-width:52ch;color:#555;font-size:15.5px;text-wrap:balance}.hero .row{justify-content:center}.hero .by{margin:0 auto;font-size:14px}
+.heropic{display:block;width:min(100%,1240px);height:auto;margin:20px auto 12px}
+.by{font-size:14px;color:#666;margin-top:22px}
+
+.info{background:#F8F3EE}.row{display:flex;gap:12px;flex-wrap:wrap}
+.menu{background:#fff;padding-block:72px}.sub{color:#666;margin:12px 0 26px;max-width:60ch}
+.tab{min-height:44px;padding:8px 18px;border:1px solid rgba(201,147,90,.4);background:#fff;font-size:14px}.tab[aria-pressed=true]{background:#A67840;border-color:#A67840;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.card{text-align:center;background:#F8F3EE;border:1px solid rgba(201,147,90,.15);overflow:hidden;padding:0 0 28px;display:flex;flex-direction:column}
+.card:hover .pic img{transform:scale(1.03)}.card>:not(.pic){margin-inline:20px}.card b{font-weight:400;font-size:24px;line-height:1.25;letter-spacing:.04em;color:#C9935A}
+.card .t{display:flex;flex-direction:column;gap:6px;align-items:center}.card .p{font-size:17px;color:#1a1a1a;order:2}
+.card em,dialog em{font-style:normal;font-size:13.5px;color:#A67840}.card small{font-size:14px;color:#666;margin-top:8px}
+.pic{display:block;overflow:hidden;background:#F8F3EE}.pic img{display:block;width:100%;height:auto;transition:transform .4s}
+.card.ask{background:#fff;border-color:#C9935A;justify-content:center;padding:28px 0}.ask .gold{margin-top:20px;align-self:center}
+.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
+.mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
+.perks{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 24px;color:#666}.txt{border:0;background:none;text-decoration:underline;min-height:32px;padding:0 4px}
+dialog .pic{margin:-32px -32px 22px}dialog .pic img{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
+dialog{margin:auto;border:0;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:32px;background:#fff;color:#1a1a1a}dialog::backdrop{background:rgba(40,25,12,.55)}
+dialog .p{font-size:28px;color:#A67840;margin:6px 0 12px}dialog h3{font-size:30px;padding-right:44px}
+dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bottom:1px solid rgba(201,147,90,.2)}
+.x{position:absolute;z-index:2;left:14px;top:14px;width:44px;height:44px;border:0;background:#fff;font-size:26px;line-height:1}
+.note{background:#f9efe4;padding:12px 14px;font-size:15px;margin-bottom:18px}
+.book{padding-block:88px;background:#fff}.box{background:#F8F3EE;border:1px solid rgba(201,147,90,.2);padding:clamp(20px,4vw,40px);margin-top:30px}
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:40px}
+label.f{display:block;font-size:15px;margin-bottom:18px}label.f input,label.f select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid rgba(201,147,90,.5);background:#fff;font-size:16px;border-radius:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal span{font-size:13px;color:#666;padding:6px 0}
+.day{height:46px;border:0;background:#fff}.day:hover:not(:disabled){background:#F1E4D6}.day:disabled{background:none;color:#a89b8e;cursor:default}.day[aria-pressed=true],.time[aria-pressed=true]{background:#A67840;color:#fff;font-weight:700}
+.mon{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:18px}.mon button{width:44px;height:44px;border:1px solid rgba(201,147,90,.4);background:#fff;font-size:20px}.mon button:disabled{opacity:.35}
+.svc{display:grid;grid-template-columns:1fr 1fr;margin-bottom:20px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.svc .tab{min-height:50px;padding-inline:6px}.time:disabled{color:#a89b8e;text-decoration:line-through;cursor:default}.sum small{color:#666;font-size:14px}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 24px}.time{min-height:44px;border:1px solid rgba(201,147,90,.4);background:#fff;font-size:15px}.time:hover{border-color:#A67840}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:20px}.ck input{width:22px;height:22px;flex:none;accent-color:#A67840}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.shot{min-height:84px;padding:14px;border:1px solid rgba(201,147,90,.4);background:#F8F3EE;text-align:left;display:flex;flex-direction:column;justify-content:space-between}.shot[aria-pressed=true]{background:#1a1a1a;color:#fff;border-color:#1a1a1a}.shot span{font-size:14px}
+.q{border:0;border-bottom:1px solid rgba(201,147,90,.2);padding:14px 0;display:flex;flex-wrap:wrap;gap:0 24px}.q legend{padding:0;margin-bottom:4px;float:left;width:100%}.q label{display:flex;align-items:center;gap:8px;min-height:44px}.q input{width:20px;height:20px;accent-color:#A67840}
+.sum{border-top:1px solid rgba(201,147,90,.4);padding-top:16px;margin:18px 0 22px}.sum div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}.sum .tot{font-size:22px;border-top:1px solid rgba(201,147,90,.2);margin-top:8px;padding-top:12px}
+.info{padding-block:72px}.info .cols{gap:48px;margin-top:24px}details{border-bottom:1px solid rgba(201,147,90,.4)}summary{cursor:pointer;padding:16px 0;font-size:17px}details p{padding-bottom:18px;color:#555}
+footer{background:#fff;padding-block:36px;text-align:center;font-size:14px;color:#666}footer img{height:80px;width:auto}footer p{max-width:72ch;margin:14px auto}
+@media(max-width:820px){.hero .in,.cols{grid-template-columns:minmax(0,1fr)}html .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:span 2}html .plans{grid-template-columns:minmax(0,1fr)}.plans>:last-child:nth-child(odd){grid-column:auto}.links a:not(.gold){display:none}}
+@media(max-width:560px){html .grid:not(.plans){gap:10px}.card>:not(.pic){margin-inline:10px}.card b{font-size:18px}.card small{font-size:14px}.card .p{font-size:15px}.card{padding-bottom:18px}.ask{padding-block:28px}.grid:not(.plans)>.card:not(.ask):last-child:nth-child(odd) .pic{width:50%;margin-inline:auto}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.menu,.book,.info{padding-block:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+`;
+
+const Pic = ({ d }) => <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
+
+export default function IVTherapy() {
+  const [group, setGroup] = useState('All');
+  const [planId, setPlanId] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [drip, setDrip] = useState('');
+  const [today, setToday] = useState(null);
+  const [offset, setOffset] = useState(0);
+  const [date, setDate] = useState(null);
+  const [hour, setHour] = useState(null);
+  const [who, setWho] = useState({ name: '', phone: '', ok: false });
+  const [step, setStep] = useState('pick');
+  const [shots, setShots] = useState([]);
+  const [svc, setSvc] = useState('iv');
+  const [visit, setVisit] = useState([]);
+  const [pack, setPack] = useState(false);
+  const [health, setHealth] = useState({});
+  const [formDone, setFormDone] = useState(false);
+  const dlg = useRef(null);
+  const head = useRef(null);
+
+  useEffect(() => { const d = new Date(); setToday(d); if (window.location.search.includes('book=spray')) setSvc('spray'); }, []);
+  useEffect(() => { if (open && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [open]);
+
+  const chosen = DRIPS.find((d) => d.id === drip);
+  const plan = PLANS.find((p) => p.id === planId);
+  const bookable = DRIPS.filter((d) => !d.consult && (!plan || plan.covers(d)));
+  const choosePlan = (p) => { setPlanId(p.id); if (!chosen || !p.covers(chosen)) { setDrip(p.id === 'nad' ? 'nad-1' : ''); setHour(null); } pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
+  const pickService = (k) => { if (k !== svc) { setSvc(k); setHour(null); } };
+  const go = (id) => document.getElementById(id).scrollIntoView();
+  const choose = (id) => { dlg.current.close(); setDrip(id); if (plan && !plan.covers(DRIPS.find((d) => d.id === id))) setPlanId(null); setHour(null); pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
+  const next = (s) => { setStep(s); setTimeout(() => { go('book'); if (head.current) head.current.focus({ preventScroll: true }); }, 30); };
+  // Full slots, per service. Connect the booking system here; for now it only knows this visitor's own picks.
+  const lasts = (k) => (k === 'iv' && chosen && chosen.mins) || SERVICES[k].mins;
+  const isFull = (k, d, m) => {
+    for (let t = m; t < m + lasts(k); t += 15) if (visit.filter((v) => v.svc === k && +v.date === +d && v.at <= t && t < v.at + v.mins).length >= SERVICES[k].spots) return true;
+    return false;
+  };
+  const slotsFor = (d) => {
+    const { hours, every } = SERVICES[svc], h = hours[d.getDay()], out = [];
+    if (!h) return out;
+    const now = today.getHours() * 60 + today.getMinutes() + 60;
+    for (let m = h[0] * 60; m + lasts(svc) <= h[1] * 60; m += every) if (d.toDateString() !== today.toDateString() || m >= now) out.push(m);
+    return out;
+  };
+  const submit = async (e) => {
+    e.preventDefault();
+    if (BOOKING_LIVE) await sendBooking({ svc, drip, plan: planId, pack: svc === 'spray' && pack, date, hour, who });
+    setVisit([...visit.filter((v) => v.svc !== svc), { svc, date, at: hour, mins: lasts(svc) }]);
+    next(svc === 'iv' ? 'shots' : 'done');
+  };
+
+  const month = today && new Date(today.getFullYear(), today.getMonth() + offset, 1);
+  const cells = [];
+  if (month) {
+    for (let i = 0; i < month.getDay(); i++) cells.push(null);
+    const n = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let i = 1; i <= n; i++) cells.push(new Date(month.getFullYear(), month.getMonth(), i));
+  }
+  const start = today && new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const iv = visit.find((v) => v.svc === 'iv');
+  const spray = visit.find((v) => v.svc === 'spray');
+  const sprayPrice = pack ? SERVICES.spray.pack.price : SERVICES.spray.price;
+  const freeBoost = plan && iv && shots.some((x) => SHOTS[x] === 25) ? 25 : 0;
+  const total = (iv && chosen ? (plan ? plan.price : chosen.price) : 0) - freeBoost + shots.reduce((n, s) => n + SHOTS[s], 0) + (spray ? sprayPrice : 0) + (visit.some((v) => v.svc === 'consult') && !iv ? SERVICES.consult.price : 0);
+  const talk = visit.find((v) => v.svc === 'consult');
+  const fee = SERVICES.consult.price;
+  const bookTalk = () => { if (dlg.current.open) dlg.current.close(); pickService('consult'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'consult')); setTimeout(() => go('book'), 30); };
+  const other = !iv && !talk ? 'iv' : !spray ? 'spray' : null;
+  const change = (k) => { const v = visit.find((x) => x.svc === k); setSvc(k); if (v) { setDate(v.date); setHour(v.at); } setVisit(visit.filter((x) => x.svc !== k)); next('pick'); };
+  const addOther = () => { setSvc(other); setHour(null); next('pick'); };
+  const missing = svc === 'iv' && !chosen ? 'Choose a drip' : !date ? 'Choose a day' : hour === null ? 'Choose a time' : '';
+
+  const Summary = () => (
+    <div className="sum">
+      {iv && plan && <div><span>{plan.name} membership, first month</span><span>{money(plan.price)}</span></div>}
+      {iv && <div><span>{dripName(chosen)} drip<br /><small>{longDate(iv.date)}, {clock(iv.at)}</small></span><span>{plan ? 'Included' : money(chosen.price)}</span></div>}
+      {shots.map((s) => <div key={s}><span>{shotLabel(s)}</span><span>{money(SHOTS[s])}</span></div>)}
+      {freeBoost > 0 && <div><span>Free monthly boost</span><span>−{money(freeBoost)}</span></div>}
+      {spray && <div><span>{pack ? 'Three spray tans, first one' : 'Spray tan'}<br /><small>{longDate(spray.date)}, {clock(spray.at)}</small></span><span>{money(sprayPrice)}</span></div>}
+      {talk && <div><span>Consultation call<br /><small>{longDate(talk.date)}, {clock(talk.at)}</small></span><span>{money(fee)}</span></div>}
+      {talk && iv && <div><span>Consultation credit</span><span>−{money(fee)}</span></div>}
+      {total > 0 && <div className="tot"><span>Total</span><span>{money(total)}</span></div>}
+    </div>
+  );
+
+  return (
+    <>
+      <Head>
+        <title>IV Therapy | Body Tan and Wellness, Brooklyn</title>
+        <meta name="description" content="IV drips, NAD+ and bonus vitamin shots at Body Tan on Avenue U in Brooklyn. IV services provided by Abramov Wellness Family Health." />
+        {HIDDEN && <meta name="robots" content="noindex, nofollow" />}
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <style dangerouslySetInnerHTML={{ __html: css }} />
+      </Head>
+
+      {HIDDEN && <div className="pv wrap">Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</div>}
+      <nav className="nav wrap"><div className="in">
+        <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
+        <div className="links">
+          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="#members">Membership</a><a href="#info">Questions</a>
+          <a href="#book" className="gold">Book now</a>
+        </div>
+      </div></nav>
+
+      <header className="hero"><div className="wrap">
+        <p className="eye">IV Therapy</p>
+        <h1>Your Glow,<em>From the Inside</em></h1>
+        <p>IV therapy is now at Body Tan on Avenue U. Drips start at $240.</p>
+        <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">Pick a time</a></div>
+      </div>
+        <img className="heropic" src="/iv/hero.jpg" alt="Five Body Tan IV bags in deep colors" width="1600" height="760" />
+        <p className="by">IV services provided by Abramov Wellness Family Health.</p>
+      </header>
+
+      <section id="menu" className="menu wrap"><div className="in">
+        <p className="eye">The Menu</p>
+        <h2>What Do You<em>Need Today?</em></h2>
+        <div className="row" role="group" aria-label="Filter drips" style={{ marginTop: 24 }}>
+          {['All', ...GROUPS].map((g) => <button key={g} className="tab" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
+        </div>
+        {GROUPS.filter((g) => group === 'All' || group === g).map((g) => <div key={g}>
+          <h3 className="gh">{g}</h3>
+          <div className="grid">
+            {DRIPS.filter((d) => d.group === g && (!d.level || d.level === 'Starter')).map((d) => (
+              <button key={d.id} className="card" onClick={() => setOpen(d)}>
+                <Pic d={d} />
+                <span className="t"><b>{d.name}</b><span className="p">{d.level || d.consult ? 'from ' : ''}{money(d.price)}</span></span>
+                <em>{d.aka}</em><small>{d.line}</small>
+              </button>
+            ))}
+            {g === 'Specialty' && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
+          </div>
+        </div>)}
+      </div></section>
+
+      <section id="members" className="mem wrap"><div className="in">
+        <p className="eye">Membership</p>
+        <h2>Make It<em>a Habit</em></h2>
+        <p className="sub">Come every month and pay less each time.</p>
+        <div className="grid plans">
+          {PLANS.map((p) => <div key={p.id} className={'plan' + (p.top ? ' top' : '')}>
+            <h3>{p.name}</h3><div className="big">{money(p.price)}<small> a month</small></div>
+            <p><b>{p.per}</b><br />{p.pick}</p><p className="sv">{p.save}</p>
+            <button className={p.top ? 'gold' : 'line'} onClick={() => choosePlan(p)}>Choose {p.name}</button>
+          </div>)}
+        </div>
+        <p className="perks">Every plan: {PLAN_PERKS.map((x) => <span key={x}>{x}</span>)}</p>
+      </div></section>
+
+      <dialog ref={dlg} onClose={() => setOpen(null)} onClick={(e) => { if (e.target === dlg.current) dlg.current.close(); }} aria-labelledby="dt">
+        {open && <>
+          <button className="x" aria-label="Close" onClick={() => dlg.current.close()}>×</button>
+          <Pic d={open} />
+          <h3 id="dt">{open.name}</h3><em>{open.aka}</em><div className="p">{open.consult ? 'from ' : ''}{money(open.price)}</div>
+          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{open.line}</p>{open.mins && <p>Allow about {open.mins / 60} hours.</p>}
+          <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
+          {open.note && <p className="note">{open.note}</p>}
+          {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}</button>}
+        </>}
+      </dialog>
+
+      <section id="book" className="book wrap"><div className="in">
+        <p className="eye">Booking</p>
+        <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? 'Add a bonus shot?' : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
+        <div className="box">
+          {step === 'pick' && <form className="cols" onSubmit={submit}>
+            <div>
+              <div className="svc three" role="group" aria-label="Service">
+                {Object.keys(SERVICES).map((k) => <button key={k} type="button" className="tab" aria-pressed={svc === k} onClick={() => pickService(k)}>{SERVICES[k].name}</button>)}
+              </div>
+              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. {money(fee)}, credited toward your IV.</p>}
+              {svc === 'spray' && <p style={{ marginBottom: 18, fontSize: 18 }}>Full-body spray tan, applied by hand.</p>}
+              {svc === 'spray' && <div className="svc" role="group" aria-label="Spray tan price">
+                <button type="button" className="tab" aria-pressed={!pack} onClick={() => setPack(false)}>One for {money(SERVICES.spray.price)}</button>
+                <button type="button" className="tab" aria-pressed={pack} onClick={() => setPack(true)}>Three for {money(SERVICES.spray.pack.price)}</button>
+              </div>}
+              {svc === 'spray' && pack && <p style={{ marginBottom: 18 }}>Pick a time for your first one. You’ll schedule the other two later.</p>}
+              {svc === 'iv' && plan && <p className="note">{plan.name} membership, {money(plan.price)} a month. <button type="button" className="txt" onClick={() => setPlanId(null)}>Remove</button></p>}
+              {svc === 'iv' && <label className="f">Your drip
+                <select id="drip" value={drip} onChange={(e) => { setDrip(e.target.value); setHour(null); }} required>
+                  <option value="">Choose a drip</option>
+                  {GROUPS.map((g) => [g, bookable.filter((d) => d.group === g)]).filter(([, l]) => l.length).map(([g, l]) => <optgroup key={g} label={g}>{l.map((d) => <option key={d.id} value={d.id}>{dripName(d)}{d.level ? '' : ' (' + d.aka + ')'}{plan ? '' : ', ' + money(d.price)}</option>)}</optgroup>)}
+                </select>
+              </label>}
+              {month && <>
+                <div className="mon">
+                  <button type="button" aria-label="Previous month" disabled={offset === 0} onClick={() => setOffset(offset - 1)}>‹</button>
+                  <span aria-live="polite">{month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
+                  <button type="button" aria-label="Next month" disabled={offset === MONTHS_AHEAD - 1} onClick={() => setOffset(offset + 1)}>›</button>
+                </div>
+                <div className="cal">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d}>{d}</span>)}
+                  {cells.map((d, i) => d
+                    ? <button key={i} type="button" className="day" aria-label={longDate(d)} aria-pressed={!!date && +date === +d} disabled={d < start || !slotsFor(d).length} onClick={() => { setDate(d); setHour(null); }}>{d.getDate()}</button>
+                    : <span key={i} />)}
+                </div>
+              </>}
+            </div>
+            <div>
+              <div aria-live="polite">{date ? longDate(date) : 'Pick a day to see ' + ({ iv: 'IV', spray: 'spray tan', consult: 'call' })[svc] + ' times'}</div>
+              <div className="times">{date && slotsFor(date).map((h) => <button key={h} type="button" className="time" disabled={isFull(svc, date, h)} aria-pressed={hour === h} onClick={() => setHour(h)}>{clock(h)}</button>)}</div>
+              <label className="f">Your name<input id="name" autoComplete="name" required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
+              <label className="f">Mobile number<input id="phone" type="tel" autoComplete="tel" required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} /></label>
+              <label className="ck"><input id="ok" type="checkbox" required checked={who.ok} onChange={(e) => setWho({ ...who, ok: e.target.checked })} /><span>{svc === 'iv' ? 'I’m 18 or older, and I understand a clinician reviews my health history before any drip.' : 'I’m 18 or older.'}</span></label>
+              <button className="gold" style={{ width: '100%' }} disabled={!!missing}>{missing || 'Request this time'}</button>
+            </div>
+          </form>}
+
+          {step === 'shots' && iv && <>
+            <p style={{ fontSize: 18 }}>{dripName(chosen)}, {longDate(iv.date)} at {clock(iv.at)}. Add a boost to the same visit, from {money(25)}.{plan && ' Your plan covers one $25 boost.'}</p>
+            <div className="shots">{Object.keys(SHOTS).filter((s) => !(s === 'Vitamin C' && chosen.has.includes('High-dose vitamin C'))).map((s) => {
+              const on = shots.includes(s);
+              return <button key={s} className="shot" aria-pressed={on} onClick={() => setShots(on ? shots.filter((x) => x !== s) : [...shots, s])}>{chosen.has.includes(s) ? 'Extra ' + s.replace('Vitamin', 'vitamin').replace('Biotin', 'biotin').replace('Glutathione', 'glutathione') : s}<span>{(on ? 'Added, ' : '+ ') + money(SHOTS[s])}{IN_DRIP.includes(s) && ', goes in your drip'}</span></button>;
+            })}</div>
+            <Summary />
+            <div className="row"><button className="gold" onClick={() => next(formDone ? 'done' : 'health')}>{shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
+          </>}
+
+          {step === 'health' && <form onSubmit={(e) => { e.preventDefault(); setFormDone(true); next('done'); }}>
+            <p style={{ marginBottom: 12, maxWidth: '62ch' }}>The clinician goes over this with you before your drip. A yes doesn’t always rule one out.</p>
+            {HEALTH.map(([k, q]) => <fieldset key={k} className="q"><legend>{q}</legend>
+              {['No', 'Yes', 'Not sure'].map((a) => <label key={a}><input type="radio" name={k} required checked={health[k] === a} onChange={() => setHealth({ ...health, [k]: a })} />{a}</label>)}
+            </fieldset>)}
+            <div className="cols" style={{ gap: '0 24px', marginTop: 20 }}>
+              <label className="f">Allergies<input id="allergies" required placeholder="Write none if none" value={health.allergies || ''} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
+              <label className="f">Medicines and supplements you take<input id="meds" required placeholder="Write none if none" value={health.meds || ''} onChange={(e) => setHealth({ ...health, meds: e.target.value })} /></label>
+            </div>
+            <div className="row"><button className="gold">Finish</button><button type="button" className="line" onClick={() => next('done')}>I’ll do this at the salon</button></div>
+          </form>}
+
+          {step === 'done' && <>
+            <Summary />
+            <p className="note">{BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</>}</p>
+            {iv && <p style={{ marginBottom: 18 }}>{formDone ? 'Health form filled in.' : <>Health form still to do. <button className="line" onClick={() => next('health')}>Fill it in now</button></>}</p>}
+            {talk && !iv && <p style={{ marginBottom: 18 }}>We’ll call you at that time. Your {money(fee)} comes off your IV when you book it.</p>}
+            <div className="row">{other && <button className="gold" onClick={addOther}>{other === 'spray' ? 'Add a spray tan' : 'Add an IV drip'}</button>}
+            <button className="line" onClick={() => { setVisit([]); setPlanId(null); setPack(false); setShots([]); setHealth({}); setFormDone(false); setDate(null); setHour(null); setDrip(''); next('pick'); }}>Start over</button></div>
+          </>}
+        </div>
+      </div></section>
+
+      <section id="info" className="info wrap"><div className="in">
+        <p className="eye">Good to Know</p>
+        <h2>Before You<em>Come In</em></h2>
+        <div className="cols">
+          <div>
+            <details open><summary>Who gives the drip?</summary><p>IV services at Body Tan are provided by Abramov Wellness Family Health, a separate medical practice working inside our salon.</p></details>
+            <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, and the full $100 comes off your IV.</p></details>
+            <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
+            <details><summary>How long is a spray tan?</summary><p>About 10 minutes for a full body, done by hand. It’s $75, or three for $200. We book 15 minutes so you have time to change. Spray tans run from 3 to 5pm.</p></details>
+            <details><summary>How long is an IV drip?</summary><p>Most drips take about 30 to 60 minutes. NAD+ runs from about an hour and a half to four hours, depending on the dose. Iron takes 30 to 60 minutes, plus at least 30 minutes of monitoring.</p></details>
+            <details><summary>How does membership work?</summary><p>You’re billed monthly for your plan. Unused drips roll over for one month, there’s no minimum, and you can cancel any time. The clinician still has to approve each drip.</p></details>
+            <details><summary>Can I tan the same day?</summary><p>Ask the clinician before you tan. Some vitamins and medications can make skin more sensitive to UV.</p></details>
+          </div>
+          <div>
+            <h3 style={{ fontSize: 24, marginBottom: 12 }}>Visit us</h3>
+            <p>721 Avenue U, Brooklyn, NY 11223<br />Mon–Thu 10am–8pm, Fri–Sun 10am–9pm<br /><a href="tel:7183752167"><u>{PHONE}</u></a></p>
+          </div>
+        </div>
+      </div></section>
+
+      <footer className="wrap">
+        <img src="/logoo.png" alt="Body Tan" />
+        <p>These statements have not been evaluated by the Food and Drug Administration. These services are not intended to diagnose, treat, cure or prevent any disease. In an emergency, call 911.</p>
+        <p>© 1989–2026 Body Tan And Wellness Center, Brooklyn, NY</p>
+        <p><a href={HOME + '/health-safety'}><u>Health &amp; Safety</u></a></p>
+      </footer>
+    </>
+  );
+}
