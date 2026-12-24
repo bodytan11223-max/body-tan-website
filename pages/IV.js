@@ -315,18 +315,18 @@ export default function IVTherapy() {
         <div className="row" role="group" aria-label="Filter drips" style={{ marginTop: 24 }}>
           {['All', ...GROUPS].map((g) => <button key={g} className="tab" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
         </div>
-        {GROUPS.filter((g) => group === 'All' || group === g).map((g) => <div key={g}>
-          <h3 className="gh">{g}</h3>
+        {[group].map((g) => <div key={g}>
+          {g !== 'All' && <h3 className="gh">{g}</h3>}
           <div className="grid">
-            {DRIPS.filter((d) => d.group === g && (!d.level || d.level === 'Starter')).map((d) => (
+            {DRIPS.filter((d) => (g === 'All' || d.group === g) && (!d.level || d.level === 'Starter')).map((d) => (
               <button key={d.id} id={dripKey(d)} className="card" onClick={() => setOpen(d)}>
                 <Pic d={d} />
                 <span className="t"><b>{d.name}</b><span className="p">{d.level || d.consult ? 'from ' : ''}{money(d.price)}</span></span>
                 <em>{d.aka}</em><small>{d.line}</small>
               </button>
             ))}
-            {g === 'Everyday' && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><small>Any of our shots can be added to an IV.</small><a className="gold" href="/IV/shots">See all shots</a></div>}
-            {g === 'Specialty' && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
+            {['All', 'Everyday'].includes(g) && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><small>Any of our shots can be added to an IV.</small><a className="gold" href="/IV/shots">See all shots</a></div>}
+            {['All', 'Specialty'].includes(g) && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
           </div>
         </div>)}
       </div></section>
