@@ -16,9 +16,9 @@ const DRIPS = [
   { id: 'hangover', group: 'Bounce back', name: 'Hangover', aka: 'The morning after', price: 290, line: 'Last night was fun. This is for today.', has: [...VITS, 'Anti-nausea medication', 'Anti-inflammatory medication'], note: MEDS_NOTE },
   { id: 'settle', group: 'Bounce back', name: 'Settle', aka: 'Upset stomach', price: 290, line: 'Easy on the stomach. Nothing to swallow.', has: [...VITS, 'Antacid', 'Anti-nausea medication'], note: MEDS_NOTE + ' See a doctor first if you have a high fever, blood, severe pain, or can’t keep fluids down for a day.' },
   { id: 'migraine', group: 'Bounce back', name: 'Migraine Relief', aka: 'Magnesium and B12', price: 340, line: 'A quiet chair and a slow drip.', has: ['Vitamin B12', 'Magnesium', 'Anti-nausea medication', 'Anti-inflammatory medication', 'Diphenhydramine'], note: MEDS_NOTE + ' Diphenhydramine can make you drowsy, so plan a ride home. A sudden, severe headache needs emergency care, not a drip.' },
-  { id: 'prefast', group: 'Fast and train', name: 'Pre-Fast', aka: 'Before a fast', price: 240, line: 'Fill up today. Fast tomorrow.', has: ['IV fluids', 'Electrolytes', 'B vitamins'] },
-  { id: 'postfast', group: 'Fast and train', name: 'Post-Fast', aka: 'After a fast', price: 240, line: 'Fast’s over. Welcome back.', has: ['IV fluids', 'Electrolytes', 'Vitamins'] },
-  { id: 'recovery', group: 'Fast and train', name: 'Recovery', aka: 'After a workout', price: 340, line: 'You did the work. Now sit down.', has: [...VITS, 'Magnesium', 'MIC', 'Glutathione'] },
+  { id: 'prefast', group: 'Fasting and Recovery', name: 'Pre-Fast', aka: 'Before a fast', price: 240, line: 'Fill up today. Fast tomorrow.', has: ['IV fluids', 'Electrolytes', 'B vitamins'] },
+  { id: 'postfast', group: 'Fasting and Recovery', name: 'Post-Fast', aka: 'After a fast', price: 240, line: 'Fast’s over. Welcome back.', has: ['IV fluids', 'Electrolytes', 'Vitamins'] },
+  { id: 'recovery', group: 'Fasting and Recovery', name: 'Recovery', aka: 'After a workout', price: 340, line: 'You did the work. Now sit down.', has: [...VITS, 'Magnesium', 'MIC', 'Glutathione'] },
   { id: 'defendmax', group: 'Specialty', name: 'Defend Immunity Max', aka: 'High-dose vitamin C', price: 360, line: 'Defend Immunity, turned all the way up.', has: ['B complex', 'Vitamin B12', 'High-dose vitamin C', 'High-dose glutathione', 'Zinc'], note: 'High-dose vitamin C may need a blood test (G6PD) first.' },
   { id: 'allin', group: 'Specialty', name: 'All-Inclusive', aka: 'The full vitamin mix', price: 360, line: 'Can’t pick one? Take them all.', has: [...VITS, 'MIC', 'Magnesium', 'Glutathione', 'Biotin', 'Zinc'] },
   { id: 'nad-1', photo: 'nad', level: 'Starter', mins: 90, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 480, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, starter dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
@@ -65,7 +65,7 @@ const HIDDEN = true;
 async function sendBooking() { /* connect the booking system here */ }
 // ------------------------------------------------
 
-const GROUPS = ['Everyday', 'Bounce back', 'Fast and train', 'Specialty'];
+const GROUPS = ['Everyday', 'Bounce back', 'Fasting and Recovery', 'Specialty'];
 const HOME = process.env.NEXT_PUBLIC_HOME || '';
 const PHONE = '718-375-2167';
 const money = (n) => '$' + n;
