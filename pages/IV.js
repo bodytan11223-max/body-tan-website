@@ -56,12 +56,12 @@ const ABOUT = {
 const dripName = (d) => d.name + (d.level ? ', ' + d.level.toLowerCase() : '');
 // Memberships: covers = which drips a plan pays for.
 const PLANS = [
-  { id: 'one', name: 'Monthly', price: 250, per: '1 drip a month', pick: 'Any drip up to $290', save: 'Save up to $65 a month', covers: (d) => d.price <= 290 },
-  { id: 'two', name: 'Twice monthly', price: 480, per: '2 drips a month', pick: 'Any drips up to $290', save: 'Save up to $125 a month', covers: (d) => d.price <= 290, top: true },
-  { id: 'nad', name: 'NAD+ monthly', price: 420, per: '1 NAD+ drip a month', pick: 'Starter dose', save: 'Save up to $85 a month', covers: (d) => d.id === 'nad-1' },
-  { id: 'b12', name: 'Quick B12', price: 540, per: 'Up to 4 drips a month', pick: 'Quick B12', save: 'Save up to $96 a month', covers: (d) => d.id === 'b12', noBoost: true },
+  { id: 'one', name: 'Monthly', price: 250, list: ['Free consultation', '1 drip a month (any drip up to $290)', '1 free $25 booster a month'], save: 'Save up to $65 a month', covers: (d) => d.price <= 290 },
+  { id: 'two', name: 'Twice monthly', price: 480, list: ['Free consultation', '2 drips a month (any drips up to $290)', '1 free $25 booster a month'], save: 'Save up to $125 a month', covers: (d) => d.price <= 290, top: true },
+  { id: 'nad', name: 'NAD+ monthly', price: 420, list: ['Free consultation', '1 NAD+ drip a month (starter dose)', '1 free $25 booster a month'], save: 'Save up to $85 a month', covers: (d) => d.id === 'nad-1' },
+  { id: 'b12', name: 'Quick B12', price: 540, list: ['Free consultation', 'Up to 4 Quick B12 drips a month'], save: 'Save up to $96 a month', covers: (d) => d.id === 'b12', noBoost: true },
 ];
-const PLAN_PERKS = ['One free $25 boost of your choice every month (not with Quick B12)', 'Unused drips roll over one month', 'No minimum, cancel any time'];
+const PLAN_PERKS = ['Unused drips roll over one month', 'No minimum, cancel any time'];
 export const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
 export const B12_SHOT = 35; // B12 shot on its own, without a drip
 // Shots page (/IV/shots). name must match a name in SHOTS above. Pictures: /public/iv/shots/<id>.jpg
@@ -153,7 +153,7 @@ h1,h2,h3{font-weight:400;line-height:1.2;text-wrap:balance}h1{font-size:clamp(38
 .pic{display:block;overflow:hidden;background:#F8F3EE}.pic img{display:block;width:100%;height:auto;transition:transform .4s}
 .card.ask{background:#fff;border-color:#C9935A;justify-content:center;padding:28px 0}.ask .gold{margin-top:20px;align-self:center}
 @media(min-width:821px){.grid>.ask:last-child:nth-child(3n+1){grid-column:1/-1}.grid>.ask:last-child:nth-child(3n+2){grid-column:span 2}}html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
-.mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
+.mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan ul{margin:0;padding-left:20px;list-style:disc;display:grid;gap:6px}.plan li::marker{color:#C9935A}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
 .perks{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 24px;color:#666}.txt{border:0;background:none;text-decoration:underline;min-height:32px;padding:0 4px}
 dialog .pic{margin:-32px -32px 22px}dialog .pic img{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
 dialog{margin:auto;border:0;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:32px;background:#fff;color:#1a1a1a}dialog::backdrop{background:rgba(40,25,12,.55)}
@@ -254,7 +254,7 @@ export default function IVTherapy() {
   const spray = visit.find((v) => v.svc === 'spray');
   const sprayPrice = pack ? SERVICES.spray.pack.price : SERVICES.spray.price;
   const freeBoost = plan && !plan.noBoost && iv && shots.some((x) => SHOTS[x] === 25) ? 25 : 0;
-  const total = (iv && chosen ? (plan ? plan.price : chosen.price) : 0) - freeBoost + shots.reduce((n, s) => n + SHOTS[s], 0) + (spray ? sprayPrice : 0) + (visit.some((v) => v.svc === 'consult') && !iv ? SERVICES.consult.price : 0);
+  const total = (iv && chosen ? (plan ? plan.price : chosen.price) : 0) - freeBoost + shots.reduce((n, s) => n + SHOTS[s], 0) + (spray ? sprayPrice : 0) + (visit.some((v) => v.svc === 'consult') && !iv && !plan ? SERVICES.consult.price : 0);
   const talk = visit.find((v) => v.svc === 'consult');
   const fee = SERVICES.consult.price;
   const bookTalk = () => { if (dlg.current.open) dlg.current.close(); pickService('consult'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'consult')); setTimeout(() => go('book'), 30); };
@@ -271,7 +271,7 @@ export default function IVTherapy() {
       {freeBoost > 0 && <div><span>Free monthly boost</span><span>−{money(freeBoost)}</span></div>}
       {spray && <div><span>{pack ? 'Three spray tans, first one' : 'Spray tan'}<br /><small>{longDate(spray.date)}, {clock(spray.at)}</small></span><span>{money(sprayPrice)}</span></div>}
       {talk && <div><span>Consultation call<br /><small>{longDate(talk.date)}, {clock(talk.at)}</small></span><span>{money(fee)}</span></div>}
-      {talk && iv && <div><span>Consultation credit</span><span>−{money(fee)}</span></div>}
+      {talk && (iv || plan) && <div><span>{plan ? 'Free with your plan' : 'Consultation credit'}</span><span>−{money(fee)}</span></div>}
       {total > 0 && <div className="tot"><span>Total</span><span>{money(total)}</span></div>}
     </div>
   );
@@ -335,7 +335,7 @@ export default function IVTherapy() {
         <div className="grid plans">
           {PLANS.map((p) => <div key={p.id} className={'plan' + (p.top ? ' top' : '')}>
             <h3>{p.name}</h3><div className="big">{money(p.price)}<small> a month</small></div>
-            <p><b>{p.per}</b><br />{p.pick}</p><p className="sv">{p.save}</p>
+            <ul>{p.list.map((x) => <li key={x}>{x}</li>)}</ul><p className="sv">{p.save}</p>
             <button className={p.top ? 'gold' : 'line'} onClick={() => choosePlan(p)}>Choose {p.name}</button>
           </div>)}
         </div>
@@ -364,7 +364,7 @@ export default function IVTherapy() {
               <div className="svc three" role="group" aria-label="Service">
                 {Object.keys(SERVICES).map((k) => <button key={k} type="button" className="tab" aria-pressed={svc === k} onClick={() => pickService(k)}>{SERVICES[k].name}</button>)}
               </div>
-              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. {money(fee)}, credited toward your IV.</p>}
+              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. {plan ? 'Free with your ' + plan.name + ' plan.' : money(fee) + ', credited toward your IV.'}</p>}
               {svc === 'spray' && <p style={{ marginBottom: 18, fontSize: 18 }}>Full-body spray tan, applied by hand.</p>}
               {svc === 'spray' && <div className="svc" role="group" aria-label="Spray tan price">
                 <button type="button" className="tab" aria-pressed={!pack} onClick={() => setPack(false)}>One for {money(SERVICES.spray.price)}</button>
