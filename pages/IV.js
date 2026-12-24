@@ -6,7 +6,7 @@ const VITS = ['B complex', 'Vitamin B12', 'Vitamin C'];
 const MEDS_NOTE = 'Includes medication. The clinician decides whether it is right for you.';
 // aka = the short line under the name. Pictures: /public/iv/<photo or id>.jpg, with the name printed on the bag,
 // so a renamed drip needs a new picture. consult: true = needs a consultation before it can be booked.
-const DRIPS = [
+export const DRIPS = [
   { id: 'hydrate', group: 'Everyday', name: 'Hydrate', aka: 'Fluids and electrolytes', price: 240, line: 'Fluids in. Feet up.', has: ['IV fluids', 'Electrolytes'] },
   { id: 'energize', group: 'Everyday', name: 'Energize', aka: 'Energy', price: 290, line: 'B vitamins and C for the days that don’t end.', has: VITS },
   { id: 'b12', mins: 30, group: 'Everyday', name: 'Quick B12', aka: 'About 30 minutes', price: 159, line: 'In, B12, back to your day.', has: ['IV fluids', 'Vitamin B12'], note: 'Four a month is $540 with the Quick B12 plan. The clinician decides how often is right for you.' },
@@ -62,8 +62,27 @@ const PLANS = [
   { id: 'b12', name: 'Quick B12', price: 540, per: 'Up to 4 drips a month', pick: 'Quick B12', save: 'Save up to $96 a month', covers: (d) => d.id === 'b12', noBoost: true },
 ];
 const PLAN_PERKS = ['One free $25 boost every month (not with Quick B12)', 'Unused drips roll over one month', 'No minimum, cancel any time'];
-const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
-const B12_SHOT = 35; // B12 shot on its own, without a drip
+export const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
+export const B12_SHOT = 35; // B12 shot on its own, without a drip
+// Shots page (/IV/shots). name must match a name in SHOTS above. Pictures: /public/iv/shots/<id>.jpg
+// Draft wording: the clinician must approve it.
+export const SHOT_INFO = [
+  { id: 'b12', name: 'Vitamin B12', aka: 'The classic', line: 'The one everybody asks for.', about: 'B12 helps your body turn food into energy and make red blood cells. If you run low, you may feel the difference over the next few days. If your levels are already fine, expect it to be subtle.' },
+  { id: 'bcomplex', name: 'B complex', aka: 'The B vitamin mix', line: 'The whole B family in one go.', about: 'A mix of B vitamins your body uses every day for energy and normal nerve function. People choose it during busy, run-down stretches. Your urine may turn bright yellow for a day, which is normal.' },
+  { id: 'biotin', name: 'Biotin', aka: 'Hair, skin and nails', line: 'The beauty one.', about: 'A B vitamin people choose with hair, skin and nails in mind. It helps most if you’re actually low in it, and hair and nails grow slowly, so give it time.', note: 'Biotin can throw off some blood tests, including heart and thyroid tests. Tell your doctor or lab you’ve had it.' },
+  { id: 'vitc', name: 'Vitamin C', aka: 'Goes in your drip', line: 'An extra boost of C.', about: 'An antioxidant your body uses for skin and normal immune function. This one isn’t a shot in the arm: the nurse adds it to your IV. You likely won’t feel anything different right away.', note: 'Tell the clinician if you have G6PD deficiency or kidney problems.' },
+  { id: 'vitd', name: 'Vitamin D', aka: 'The sunshine vitamin', line: 'For bones, and for long winters.', about: 'Vitamin D helps your body use calcium and supports bones and normal immune function. It builds up over weeks, so don’t expect a same-day feeling.', note: 'The clinician may ask for a blood test first, because you can get too much vitamin D.' },
+  { id: 'gluta', name: 'Glutathione', aka: 'Antioxidant', line: 'A favorite add-on for skin days.', about: 'An antioxidant your body makes on its own. People choose it with skin in mind, though the research on shots is limited. Most people don’t feel anything right away.', note: 'Glutathione is often sold for lightening skin, so ask the clinician about it if you tan.' },
+  { id: 'coq10', name: 'CoQ10', aka: 'Cell energy', line: 'For the everyday grind.', about: 'CoQ10 is something your cells use to make energy, and your body makes less of it as you get older. People choose it for energy and healthy aging. Results vary, and some people don’t notice a change.', note: 'Tell the clinician if you take a blood thinner or blood pressure medicine.' },
+];
+// Which shots go with which drip. Links both pages to each other.
+export const PAIRS = {
+  hydrate: ['b12', 'vitc'], energize: ['coq10', 'vitd'], b12: ['bcomplex', 'vitd'], myers: ['gluta', 'coq10'], cleanse: ['gluta', 'b12'],
+  defend: ['vitd', 'coq10'], vitc: ['gluta', 'bcomplex'], glow: ['coq10', 'vitd'], golden: ['b12', 'coq10'], hangover: ['gluta', 'vitd'],
+  settle: ['gluta', 'vitd'], migraine: ['bcomplex', 'coq10'], prefast: ['b12', 'vitc'], postfast: ['b12', 'bcomplex'], recovery: ['coq10', 'biotin'],
+  defendmax: ['vitd', 'biotin'], allin: ['vitd', 'coq10'], nad: ['b12', 'gluta'], recharge: ['b12', 'biotin'], restore: ['b12', 'vitc'],
+};
+export const dripKey = (d) => d.photo || d.id;
 const IN_DRIP = ['Vitamin C']; // goes into the drip, not given as a shot
 const shotLabel = (s) => s + (IN_DRIP.includes(s) ? ' (in your drip)' : ' shot');
 // One calendar, three services. Each has its own hours and spots, so a booked IV never blocks a spray tan.
@@ -89,18 +108,18 @@ const MONTHS_AHEAD = 3;
 // Turn on only once sendBooking really delivers requests to the salon.
 const BOOKING_LIVE = false;
 // Unlisted preview: hides the page from search engines and shows the notice bar. Set to false at launch.
-const HIDDEN = true;
+export const HIDDEN = true;
 async function sendBooking() { /* connect the booking system here */ }
 // ------------------------------------------------
 
 const GROUPS = ['Everyday', 'Bounce back', 'Fasting and Recovery', 'Specialty'];
-const HOME = process.env.NEXT_PUBLIC_HOME || '';
-const PHONE = '718-375-2167';
-const money = (n) => '$' + n;
+export const HOME = process.env.NEXT_PUBLIC_HOME || '';
+export const PHONE = '718-375-2167';
+export const money = (n) => '$' + n;
 const clock = (m) => { const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
 const longDate = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-const css = `
+export const css = `
 *{margin:0;padding:0;box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:100px;color-scheme:light}
 body{background:#F8F3EE;color:#1a1a1a;font:400 15px/1.9 'Century Gothic','Raleway',Arial,sans-serif;overflow-x:clip;letter-spacing:.02em}
@@ -133,13 +152,14 @@ h1,h2,h3{font-weight:400;line-height:1.2;text-wrap:balance}h1{font-size:clamp(38
 .card em,dialog em{font-style:normal;font-size:13.5px;color:#A67840}.card small{font-size:14px;color:#666;margin-top:8px}
 .pic{display:block;overflow:hidden;background:#F8F3EE}.pic img{display:block;width:100%;height:auto;transition:transform .4s}
 .card.ask{background:#fff;border-color:#C9935A;justify-content:center;padding:28px 0}.ask .gold{margin-top:20px;align-self:center}
-@media(min-width:821px){.grid>.ask:last-child:nth-child(3n+1){grid-column:1/-1}}html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
+@media(min-width:821px){.grid>.ask:last-child:nth-child(3n+1){grid-column:1/-1}.grid>.ask:last-child:nth-child(3n+2){grid-column:span 2}}html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
 .mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
 .perks{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 24px;color:#666}.txt{border:0;background:none;text-decoration:underline;min-height:32px;padding:0 4px}
 dialog .pic{margin:-32px -32px 22px}dialog .pic img{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
 dialog{margin:auto;border:0;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:32px;background:#fff;color:#1a1a1a}dialog::backdrop{background:rgba(40,25,12,.55)}
 dialog .p{font-size:28px;color:#A67840;margin:6px 0 12px}dialog h3{font-size:30px;padding-right:44px}
 dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bottom:1px solid rgba(201,147,90,.2)}
+.pairs{margin:0 0 20px}.pairs b{display:block;font-weight:400;font-size:14px;color:#666;margin-bottom:8px}.pairs a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 14px;margin-bottom:8px;border:1px solid rgba(201,147,90,.4);color:#A67840}.pairs a:hover{border-color:#A67840}.pairs a span{color:#666;font-size:14px}.card{scroll-margin-top:100px}
 .x{position:absolute;z-index:2;left:14px;top:14px;width:44px;height:44px;border:0;background:#fff;font-size:26px;line-height:1}
 .note{background:#f9efe4;padding:12px 14px;font-size:15px;margin-bottom:18px}
 .book{padding-block:88px;background:#fff}.box{background:#F8F3EE;border:1px solid rgba(201,147,90,.2);padding:clamp(20px,4vw,40px);margin-top:30px}
@@ -161,6 +181,8 @@ footer{background:#fff;padding-block:36px;text-align:center;font-size:14px;color
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 `;
 
+// Keeps the address in step with what is open, without adding a history entry.
+export const setHash = (k) => { try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + (k ? '#' + k : '')); } catch (e) { /* not needed to view the page */ } };
 const Pic = ({ d }) => <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
 
 export default function IVTherapy() {
@@ -184,6 +206,12 @@ export default function IVTherapy() {
   const head = useRef(null);
 
   useEffect(() => { const d = new Date(); setToday(d); if (window.location.search.includes('book=spray')) setSvc('spray'); }, []);
+  // A link like /IV#glow opens that drip. The address follows the open drip, so Back returns to it.
+  useEffect(() => {
+    const show = () => { const k = window.location.hash.slice(1), d = DRIPS.find((x) => dripKey(x) === k); if (d) setOpen(d); };
+    show(); window.addEventListener('hashchange', show); return () => window.removeEventListener('hashchange', show);
+  }, []);
+  useEffect(() => { if (open) setHash(dripKey(open)); }, [open]);
   useEffect(() => { if (open && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [open]);
 
   const chosen = DRIPS.find((d) => d.id === drip);
@@ -263,7 +291,7 @@ export default function IVTherapy() {
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
-          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="#members">Membership</a><a href="#info">Questions</a>
+          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="/IV/shots">Shots</a><a href="#members">Membership</a><a href="#info">Questions</a>
           <a href="#book" className="gold">Book now</a>
         </div>
       </div></nav>
@@ -288,13 +316,13 @@ export default function IVTherapy() {
           <h3 className="gh">{g}</h3>
           <div className="grid">
             {DRIPS.filter((d) => d.group === g && (!d.level || d.level === 'Starter')).map((d) => (
-              <button key={d.id} className="card" onClick={() => setOpen(d)}>
+              <button key={d.id} id={dripKey(d)} className="card" onClick={() => setOpen(d)}>
                 <Pic d={d} />
                 <span className="t"><b>{d.name}</b><span className="p">{d.level || d.consult ? 'from ' : ''}{money(d.price)}</span></span>
                 <em>{d.aka}</em><small>{d.line}</small>
               </button>
             ))}
-            {g === 'Everyday' && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a></div>}
+            {g === 'Everyday' && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><small>Any of our shots can be added to an IV.</small><a className="gold" href="/IV/shots">See all shots</a></div>}
             {g === 'Specialty' && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
           </div>
         </div>)}
@@ -314,7 +342,7 @@ export default function IVTherapy() {
         <p className="perks">Every plan: {PLAN_PERKS.map((x) => <span key={x}>{x}</span>)}</p>
       </div></section>
 
-      <dialog ref={dlg} onClose={() => setOpen(null)} onClick={(e) => { if (e.target === dlg.current) dlg.current.close(); }} aria-labelledby="dt">
+      <dialog ref={dlg} onClose={() => { setOpen(null); setHash(''); }} onClick={(e) => { if (e.target === dlg.current) dlg.current.close(); }} aria-labelledby="dt">
         {open && <>
           <button className="x" aria-label="Close" onClick={() => dlg.current.close()}>×</button>
           <Pic d={open} />
@@ -322,6 +350,7 @@ export default function IVTherapy() {
           {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{ABOUT[open.photo || open.id]}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
+          <p className="pairs"><b>Pairs well with</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => <a key={x.id} href={'/IV/shots#' + x.id}>{x.name}<span>{IN_DRIP.includes(x.name) ? 'add-in' : 'shot'}, {money(SHOTS[x.name])}</span></a>)}</p>
           {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}</button>}
         </>}
       </dialog>
