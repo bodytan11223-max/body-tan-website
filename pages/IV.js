@@ -445,6 +445,7 @@ export default function IVTherapy() {
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is an IV drip?</summary><p>Most drips take about 30 to 60 minutes. NAD+ runs from about an hour and a half to four hours, depending on the dose. Iron takes 30 to 60 minutes, plus at least 30 minutes of monitoring.</p></details>
             <details><summary>How does membership work?</summary><p>You’re billed monthly for your plan. Unused drips roll over for one month, there’s no minimum, and you can cancel any time. The clinician still has to approve each drip.</p></details>
+            <details><summary>What’s your cancellation policy?</summary><p>Please give us at least 12 hours’ notice if you need to cancel an IV or consultation. If you cancel later than that or miss your appointment, you lose $100.</p></details>
             <details><summary>Can I tan the same day?</summary><p>Ask the clinician before you tan. Some vitamins and medications can make skin more sensitive to UV.</p></details>
           </div>
           <div>
