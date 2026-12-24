@@ -250,8 +250,20 @@ export default function Home() {
               <input key={name} type={type} name={name} placeholder={placeholder} required style={{ background: 'transparent', border: 'none', borderBottom: '1px solid rgba(201,147,90,0.3)', padding: '0.9rem 0', color: '#1a1a1a', fontSize: '0.92rem', width: '100%', fontFamily: 'inherit', fontWeight: 300, transition: 'border-color 0.3s' }} />
             ))}
             <textarea name="message" placeholder="Your Message" rows={4} style={{ background: 'transparent', border: 'none', borderBottom: '1px solid rgba(201,147,90,0.3)', padding: '0.9rem 0', color: '#1a1a1a', fontSize: '0.92rem', width: '100%', fontFamily: 'inherit', fontWeight: 300, resize: 'none' }} />
+            {/* SMS consent: must stay optional and unchecked by default (10DLC carrier rule) */}
+            <label htmlFor="smsConsent" style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', textAlign: 'left', fontSize: '0.88rem', lineHeight: 1.7, color: '#444', cursor: 'pointer' }}>
+              <input id="smsConsent" type="checkbox" name="smsConsent" value="yes" style={{ width: '20px', height: '20px', flex: 'none', marginTop: '2px', accentColor: '#A67840' }} />
+              <span>
+                (Optional) By checking this box and clicking Send Message, I agree to receive text messages from Body Tan And Wellness Center at the number provided, including appointment reminders, replies to my questions, service updates and promotional offers. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.
+              </span>
+            </label>
             <button type="submit" className="btn-gold" style={{ background: 'linear-gradient(135deg, #C9935A, #A67840)', color: '#fff', padding: '1.1rem', fontSize: '0.72rem', letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, border: 'none', cursor: 'pointer', width: '100%' }}>Send Message</button>
           </form>
+          <p style={{ marginTop: '1.2rem', fontSize: '0.88rem', color: '#444' }}>
+            <a href="/privacy" style={{ color: '#865728', textDecoration: 'underline' }}>Privacy Policy</a>
+            {' · '}
+            <a href="/terms" style={{ color: '#865728', textDecoration: 'underline' }}>Terms &amp; Conditions</a>
+          </p>
         </div>
       </section>
 
@@ -265,6 +277,8 @@ export default function Home() {
           <a href="https://www.instagram.com/bodytan_11223/" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', letterSpacing: '0.15em', color: '#A67840', margin: '0 1rem' }}>Instagram</a>
           <a href="https://www.facebook.com/people/Body-Tan/61585704763989/" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', letterSpacing: '0.15em', color: '#A67840', margin: '0 1rem' }}>Facebook</a>
                   <a href="/health-safety" style={{ fontSize: '0.7rem', letterSpacing: '0.15em', color: '#A67840', margin: '0 1rem' }}>Health &amp; Safety</a>
+          <a href="/privacy" style={{ fontSize: '0.7rem', letterSpacing: '0.15em', color: '#A67840', margin: '0 1rem', display: 'inline-block' }}>Privacy Policy</a>
+          <a href="/terms" style={{ fontSize: '0.7rem', letterSpacing: '0.15em', color: '#A67840', margin: '0 1rem', display: 'inline-block' }}>Terms &amp; Conditions</a>
         </div>
       </footer>
     </>
