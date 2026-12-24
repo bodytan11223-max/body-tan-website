@@ -56,12 +56,12 @@ const ABOUT = {
 const dripName = (d) => d.name + (d.level ? ', ' + d.level.toLowerCase() : '');
 // Memberships: covers = which drips a plan pays for.
 const PLANS = [
-  { id: 'one', name: 'Monthly', price: 260, per: '1 drip a month', pick: 'Any drip up to $290', save: 'Save up to $55 a month', covers: (d) => d.price <= 290 },
+  { id: 'one', name: 'Monthly', price: 250, per: '1 drip a month', pick: 'Any drip up to $290', save: 'Save up to $65 a month', covers: (d) => d.price <= 290 },
   { id: 'two', name: 'Twice monthly', price: 480, per: '2 drips a month', pick: 'Any drips up to $290', save: 'Save up to $125 a month', covers: (d) => d.price <= 290, top: true },
   { id: 'nad', name: 'NAD+ monthly', price: 420, per: '1 NAD+ drip a month', pick: 'Starter dose', save: 'Save up to $85 a month', covers: (d) => d.id === 'nad-1' },
   { id: 'b12', name: 'Quick B12', price: 540, per: 'Up to 4 drips a month', pick: 'Quick B12', save: 'Save up to $96 a month', covers: (d) => d.id === 'b12', noBoost: true },
 ];
-const PLAN_PERKS = ['One free $25 boost every month (not with Quick B12)', 'Unused drips roll over one month', 'No minimum, cancel any time'];
+const PLAN_PERKS = ['One free $25 boost of your choice every month (not with Quick B12)', 'Unused drips roll over one month', 'No minimum, cancel any time'];
 export const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
 export const B12_SHOT = 35; // B12 shot on its own, without a drip
 // Shots page (/IV/shots). name must match a name in SHOTS above. Pictures: /public/iv/shots/<id>.jpg
