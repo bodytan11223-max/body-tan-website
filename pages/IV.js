@@ -19,6 +19,7 @@ export const DRIPS = [
   { id: 'hangover', group: 'Bounce back', name: 'Hangover', aka: 'The morning after', price: 290, line: 'Last night was fun. This is for today.', has: [...VITS, 'Anti-nausea medication', 'Anti-inflammatory medication'], note: MEDS_NOTE },
   { id: 'settle', group: 'Bounce back', name: 'Settle', aka: 'Upset stomach', price: 290, line: 'Easy on the stomach. Nothing to swallow.', has: [...VITS, 'Antacid', 'Anti-nausea medication'], note: MEDS_NOTE + ' See a doctor first if you have a high fever, blood, severe pain, or can’t keep fluids down for a day.' },
   { id: 'migraine', group: 'Bounce back', name: 'Migraine Relief', aka: 'Magnesium and B12', price: 340, line: 'A quiet chair and a slow drip.', has: ['Vitamin B12', 'Magnesium', 'Anti-nausea medication', 'Anti-inflammatory medication', 'Diphenhydramine'], note: MEDS_NOTE + ' Diphenhydramine can make you drowsy, so plan a ride home. A sudden, severe headache needs emergency care, not a drip.' },
+  { id: 'pms', group: 'Bounce back', name: 'PMS', aka: 'That time of the month', price: 240, line: 'Heat pad, blanket, drip.', has: ['IV fluids', 'B complex', 'Vitamin B6', 'Magnesium'], note: 'Tell the clinician if you have kidney problems or could be pregnant. See a doctor for severe pain or very heavy bleeding.' },
   { id: 'prefast', group: 'Fasting and Recovery', name: 'Pre-Fast', aka: 'Before a fast', price: 240, line: 'Fill up today. Fast tomorrow.', has: ['IV fluids', 'Electrolytes', 'B vitamins'] },
   { id: 'postfast', group: 'Fasting and Recovery', name: 'Post-Fast', aka: 'After a fast', price: 240, line: 'Fast’s over. Welcome back.', has: ['IV fluids', 'Electrolytes', 'Vitamins'] },
   { id: 'recovery', group: 'Fasting and Recovery', name: 'Recovery', aka: 'After a workout', price: 340, line: 'You did the work. Now sit down.', has: [...VITS, 'Magnesium', 'MIC', 'Glutathione'] },
@@ -44,6 +45,7 @@ const ABOUT = {
   hangover: "Fluids, vitamins and medicine for nausea and aches, for the day after a big night. Many people feel less queasy and less achy by the end of the bag. You may still be tired, so take it easy and don’t drive if you feel drowsy.",
   settle: "Fluids plus medicine for an upset, queasy stomach, for when it’s hard to keep things down. Your stomach may feel calmer by the end of the drip. Go slow with food and drink for the rest of the day.",
   migraine: "Magnesium, B12 and medicine for pain and nausea, for people who already know they get migraines. Relief varies: some people feel better before they leave, others need more time. Expect to feel sleepy, and plan a ride home.",
+  pms: "Fluids, magnesium and B vitamins, including B6, for the days before or during your period. The magnesium can feel warm going in, and many people leave feeling relaxed. Research on drips for PMS is limited, so results vary.",
   prefast: "Fluids, electrolytes and B vitamins before you start a fast, so you go in well hydrated. You may feel comfortably full of fluids and need the bathroom soon after. Eat your normal meal too, because a drip doesn’t replace food.",
   postfast: "Fluids, electrolytes and vitamins to help you rehydrate once a fast is over. If you’re lightheaded or drained from not drinking, you may feel steadier afterward. Tell the clinician how long you fasted, and start back with a light meal.",
   recovery: "For after a hard workout, race or game, with fluids, magnesium, vitamins, MIC and glutathione. You may feel rehydrated and more relaxed. Sore muscles still need rest, food and sleep.",
@@ -79,7 +81,7 @@ export const SHOT_INFO = [
 export const PAIRS = {
   hydrate: ['b12', 'vitc'], energize: ['coq10', 'vitd'], b12: ['bcomplex', 'vitd'], myers: ['gluta', 'coq10'], cleanse: ['gluta', 'b12'],
   defend: ['vitd', 'coq10'], vitc: ['gluta', 'bcomplex'], glow: ['coq10', 'vitd'], golden: ['b12', 'coq10'], hangover: ['gluta', 'vitd'],
-  settle: ['gluta', 'vitd'], migraine: ['bcomplex', 'coq10'], prefast: ['b12', 'vitc'], postfast: ['b12', 'bcomplex'], recovery: ['coq10', 'biotin'],
+  settle: ['gluta', 'vitd'], migraine: ['bcomplex', 'coq10'], pms: ['b12', 'vitd'], prefast: ['b12', 'vitc'], postfast: ['b12', 'bcomplex'], recovery: ['coq10', 'biotin'],
   defendmax: ['vitd', 'biotin'], allin: ['vitd', 'coq10'], nad: ['b12', 'gluta'], recharge: ['b12', 'biotin'], restore: ['b12', 'vitc'],
 };
 export const dripKey = (d) => d.photo || d.id;
