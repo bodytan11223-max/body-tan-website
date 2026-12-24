@@ -4,7 +4,7 @@ import LegalPage, { ContactBlock } from '../components/LegalPage';
 export default function Privacy() {
   return (
     <LegalPage title="Privacy Policy" description="How Body Tan And Wellness Center in Brooklyn, NY collects, uses and protects your information, including text messaging.">
-      <p>This policy explains how ESB Retail Inc., which operates Body Tan And Wellness Center (&ldquo;Body Tan,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;), handles your information when you use bodytanandwellness.com, contact us, visit our salon, or sign up for our text messages.</p>
+      <p>This policy explains how ESB Retail Corp., which operates Body Tan And Wellness Center (&ldquo;Body Tan,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;), handles your information when you use bodytanandwellness.com, contact us, visit our salon, or sign up for our text messages.</p>
 
       <h2>1. Information we collect</h2>
       <ul>

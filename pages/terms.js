@@ -4,7 +4,7 @@ import LegalPage, { ContactBlock } from '../components/LegalPage';
 export default function Terms() {
   return (
     <LegalPage title="Terms & Conditions" description="Terms for using the Body Tan And Wellness Center website, services and text messages.">
-      <p>These terms apply when you use bodytanandwellness.com, visit our salon, or sign up for our text messages. Body Tan And Wellness Center (&ldquo;Body Tan,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;) is operated by ESB Retail Inc. By using our website or services, you agree to them.</p>
+      <p>These terms apply when you use bodytanandwellness.com, visit our salon, or sign up for our text messages. Body Tan And Wellness Center (&ldquo;Body Tan,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;) is operated by ESB Retail Corp. By using our website or services, you agree to them.</p>
 
       <h2 id="sms">1. Text messaging terms</h2>
       <ul>
