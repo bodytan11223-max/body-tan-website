@@ -30,6 +30,29 @@ const DRIPS = [
   { id: 'recharge', group: 'Specialty', name: 'Recharge', aka: 'Niagen', price: 780, line: 'The shorter sit. In and out in about an hour.', has: ['Niagen (nicotinamide riboside)'], note: 'The clinician sets your dose.' },
   { id: 'restore', group: 'Specialty', name: 'Restore', aka: 'Iron', price: 480, consult: true, line: 'For low iron, confirmed by a blood test.', has: ['IV iron', 'At least 30 minutes of monitoring afterward'], note: 'You need recent blood work and the clinician’s approval first. Iron can cause serious allergic reactions, so it starts with a consultation. The $100 fee goes toward your IV.' },
 ];
+// Shown when someone opens a drip: what it's for and how you may feel after. Draft wording: the clinician must approve it.
+const ABOUT = {
+  hydrate: "Plain hydration, for days when you’re run dry from heat, travel, a workout or not drinking enough. If you came in thirsty and worn out, you may feel fresher by the time the bag is done. Most people go right back to their day.",
+  energize: "B vitamins and vitamin C, for busy stretches when you feel low on energy. Some people feel more awake the same day, others notice nothing big. It isn’t a caffeine kick, so there’s no crash.",
+  b12: "A short drip with one job: vitamin B12, which your body uses to turn food into energy. If you run low on B12, you may feel the difference over the next few days. If your levels are already fine, expect it to be subtle.",
+  myers: "The best-known vitamin drip, with B vitamins, vitamin C and magnesium. People choose it as an all-around pick-me-up. The magnesium can feel warm going in, and many people leave feeling relaxed.",
+  cleanse: "For when you want a reset after travel, late nights or a run of heavy meals. Plan on a quiet hour in the chair and an easy rest of the day. We’ll add more here once the ingredient list is final.",
+  defend: "Vitamin C, B vitamins and glutathione, for cold season, travel or a busy stretch around people. It supports your normal immune system, but it won’t stop or cure a cold. Most people feel hydrated and rested afterward.",
+  vitc: "Vitamin C and fluids, for people who want just that one vitamin. It’s an antioxidant, and your body uses it for skin and normal immune function. You’ll likely feel hydrated afterward, without a big energy change.",
+  glow: "Our beauty drip, with biotin, vitamin C and glutathione, picked with skin, hair and nails in mind. Skin can look a little fresher when you’re well hydrated. Hair and nails grow slowly, so don’t expect a change there overnight.",
+  golden: "Made for people who tan: fluids, vitamin C, biotin and zinc, chosen with skin in mind. Hydrated skin tends to look smoother and less dry, which shows off a tan. You should feel refreshed afterward.",
+  hangover: "Fluids, vitamins and medicine for nausea and aches, for the day after a big night. Many people feel less queasy and less achy by the end of the bag. You may still be tired, so take it easy and don’t drive if you feel drowsy.",
+  settle: "Fluids plus medicine for an upset, queasy stomach, for when it’s hard to keep things down. Your stomach may feel calmer by the end of the drip. Go slow with food and drink for the rest of the day.",
+  migraine: "Magnesium, B12 and medicine for pain and nausea, for people who already know they get migraines. Relief varies: some people feel better before they leave, others need more time. Expect to feel sleepy, and plan a ride home.",
+  prefast: "Fluids, electrolytes and B vitamins before you start a fast, so you go in well hydrated. You may feel comfortably full of fluids and need the bathroom soon after. Eat your normal meal too, because a drip doesn’t replace food.",
+  postfast: "Fluids, electrolytes and vitamins to help you rehydrate once a fast is over. If you’re lightheaded or drained from not drinking, you may feel steadier afterward. Tell the clinician how long you fasted, and start back with a light meal.",
+  recovery: "For after a hard workout, race or game, with fluids, magnesium, vitamins, MIC and glutathione. You may feel rehydrated and more relaxed. Sore muscles still need rest, food and sleep.",
+  defendmax: "The bigger version of Defend Immunity, with high-dose vitamin C, more glutathione and added zinc. It supports your normal immune system, but it doesn’t treat or prevent illness. Most people feel hydrated and rested, and some feel a little queasy if it runs fast.",
+  allin: "Everything in our vitamin lineup in one bag, for people who don’t want to choose. You get B vitamins, vitamin C, magnesium, glutathione, biotin and zinc. Many people leave feeling hydrated and relaxed, and the magnesium can feel warm.",
+  nad: "NAD+ is something your cells use to make energy, and people choose it for focus and healthy aging. The research on drips is still early, and results vary. While it runs you may feel warm, queasy or tight in the chest, so tell the nurse and they’ll slow it down.",
+  recharge: "Niagen is a form of vitamin B3 that your body turns into NAD+. People choose it for the same reasons as NAD+, with a shorter visit. Research is still early, so some people feel more energy and some don’t notice a change.",
+  restore: "Iron for people whose blood test shows they’re low and whose clinician agrees an IV makes sense. You probably won’t feel different the same day, since energy usually builds over a few weeks. You’ll stay at least 30 minutes afterward so we can watch for a reaction.",
+};
 const dripName = (d) => d.name + (d.level ? ', ' + d.level.toLowerCase() : '');
 // Memberships: covers = which drips a plan pays for.
 const PLANS = [
@@ -229,7 +252,7 @@ export default function IVTherapy() {
     <>
       <Head>
         <title>IV Therapy | Body Tan and Wellness, Brooklyn</title>
-        <meta name="description" content="IV drips, NAD+ and bonus vitamin shots at Body Tan on Avenue U in Brooklyn. IV services provided by Abramov Wellness Family Health." />
+        <meta name="description" content="IV drips, NAD+ and bonus vitamin shots at the Body Tan drip bar on Avenue U in Brooklyn. IV services provided by Abramov Wellness Family Health." />
         {HIDDEN && <meta name="robots" content="noindex, nofollow" />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/png" href="/favicon.png" />
@@ -248,7 +271,7 @@ export default function IVTherapy() {
       <header className="hero"><div className="wrap">
         <p className="eye">IV Therapy</p>
         <h1>Your Glow,<em>From the Inside</em></h1>
-        <p>IV therapy is now available at Body Tan.</p>
+        <p>IV therapy is now available at the Body Tan drip bar.</p>
         <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">Pick a time</a></div>
       </div>
         <img className="heropic" src="/iv/hero.jpg" alt="Five Body Tan IV bags in deep colors" width="1600" height="760" />
@@ -296,7 +319,7 @@ export default function IVTherapy() {
           <button className="x" aria-label="Close" onClick={() => dlg.current.close()}>×</button>
           <Pic d={open} />
           <h3 id="dt">{open.name}</h3><em>{open.aka}</em><div className="p">{open.consult ? 'from ' : ''}{money(open.price)}</div>
-          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{open.line}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
+          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{ABOUT[open.photo || open.id]}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
           {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}</button>}
@@ -369,7 +392,7 @@ export default function IVTherapy() {
               <label className="f">Allergies<input id="allergies" required placeholder="Write none if none" value={health.allergies || ''} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
               <label className="f">Medicines and supplements you take<input id="meds" required placeholder="Write none if none" value={health.meds || ''} onChange={(e) => setHealth({ ...health, meds: e.target.value })} /></label>
             </div>
-            <div className="row"><button className="gold">Finish</button><button type="button" className="line" onClick={() => next('done')}>I’ll do this at the salon</button></div>
+            <div className="row"><button className="gold">Finish</button><button type="button" className="line" onClick={() => next('done')}>I’ll do this at the drip bar</button></div>
           </form>}
 
           {step === 'done' && <>
@@ -388,7 +411,7 @@ export default function IVTherapy() {
         <h2>Before You<em>Come In</em></h2>
         <div className="cols">
           <div>
-            <details open><summary>Who gives the drip?</summary><p>IV services at Body Tan are provided by Abramov Wellness Family Health, a separate medical practice working inside our salon.</p></details>
+            <details open><summary>Who gives the drip?</summary><p>IV services at the Body Tan drip bar are provided by Abramov Wellness Family Health, a separate medical practice.</p></details>
             <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, and the full $100 comes off your IV.</p></details>
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is a spray tan?</summary><p>About 10 minutes for a full body, done by hand. It’s $75, or three for $200. We book 15 minutes so you have time to change. Spray tans run from 3 to 5pm.</p></details>
