@@ -193,8 +193,8 @@ export const setHash = (k) => { try { window.history.replaceState(window.history
 // Bag labels the page prints itself, so the ingredients always match the list above.
 // pic = whose picture to use, size = name size (new names), y = where the ingredients start (name already on the picture).
 const LABELS = {
-  reset: { pic: 'cleanse', size: 84 }, focus: { pic: 'hydrate', size: 82, tint: 'hue-rotate(-62deg)' }, longevity: { pic: 'hydrate', size: 57, tint: 'hue-rotate(28deg)' },
-  myers: { y: 470 }, pms: { y: 446 }, recovery: { y: 434 }, defend: { y: 470 }, hangover: { y: 434 },
+  reset: { pic: 'cleanse', size: 84 }, focus: { pic: 'hydrate', size: 82, tint: 'hue-rotate(-62deg)' }, longevity: { pic: 'hydrate', size: 57, tint: 'hue-rotate(28deg)', fade: 'hue-rotate(-90deg)' },
+  myers: { y: 470, tint: 'url(#pale)' }, pms: { y: 446 }, recovery: { y: 434 }, defend: { y: 470 }, hangover: { y: 434 }, nad: { tint: 'url(#mint)' },
 };
 const SHORT = { 'Anti-nausea medication': 'Anti-nausea', 'Acetylcysteine (NAC)': 'Acetylcysteine' };
 const Label = ({ d, dark }) => {
@@ -209,23 +209,32 @@ const Label = ({ d, dark }) => {
     </g>
   </g>;
 };
+const Mint = () => <filter id="mint" colorInterpolationFilters="sRGB"><feColorMatrix values=".64 0 .36 0 0 .75 .2 .05 0 0 .78 0 .22 0 0 0 0 0 1 0" /></filter>;
 const Bag = ({ d }) => {
-  const l = LABELS[d.id], src = '/iv/' + (l.pic || d.id) + '.jpg';
+  const l = LABELS[dripKey(d)], src = '/iv/' + (l.pic || dripKey(d)) + '.jpg';
   return <svg viewBox="0 0 750 1000" role="img" aria-label={d.name + ' IV bag'}>
     <image href={src} width="750" height="1000" />
     {l.tint && <>
-      <clipPath id="liquid"><path d="M200 248H552V334H200ZM200 334H226V676H200ZM508 334H552V676H508ZM200 676H552V792H200ZM312 792H358V888H312ZM395 792H442V888H395Z" /></clipPath>
+      <clipPath id="liquid"><path clipRule="evenodd" d="M200 248H552V792H200ZM234 566H346V662H234ZM312 792H358V888H312ZM395 792H442V888H395Z" /></clipPath>
+      <filter id="pale" colorInterpolationFilters="sRGB"><feColorMatrix values="1 0 0 0 0 .88 .12 0 0 0 .46 .24 .3 0 0 0 0 0 1 0" /></filter><Mint />
       <g clipPath="url(#liquid)"><image href={src} width="750" height="1000" style={{ filter: l.tint }} /></g>
+      {l.fade && <>
+        <linearGradient id="fadeg" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stopColor="#000" /><stop offset=".84" stopColor="#ddd" /></linearGradient>
+        <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="750" height="1000"><rect width="750" height="1000" fill="url(#fadeg)" /></mask>
+        <g mask="url(#fade)"><g clipPath="url(#liquid)"><image href={src} width="750" height="1000" style={{ filter: l.fade }} /></g></g>
+      </>}
     </>}
-    <Label d={d} />
+    {(l.size || l.y) && <Label d={d} />}
   </svg>;
 };
 const HERO = [['reset', 426, 278, 0.644], ['defend', 1009, 277, 0.658]]; // where those two labels sit in the lineup picture
 const Hero = () => <svg className="heropic" viewBox="0 0 1600 760" role="img" aria-label="Five Body Tan IV bags in deep colors">
   <image href="/iv/hero.jpg" width="1600" height="760" />
+  <Mint /><clipPath id="heronad"><path clipRule="evenodd" d="M1232 218H1453V557H1232ZM1261 416H1334V473H1261ZM1303 557H1327V612H1303ZM1359 557H1383V612H1359Z" /></clipPath>
+  <g clipPath="url(#heronad)"><image href="/iv/hero.jpg" width="1600" height="760" style={{ filter: 'url(#mint)' }} /></g>
   {HERO.map(([id, x, y, k]) => <g key={id} transform={`translate(${x - 235 * k} ${y - 345 * k}) scale(${k})`}><Label d={DRIPS.find((d) => d.id === id)} dark /></g>)}
 </svg>;
-const Pic = ({ d }) => LABELS[d.id] ? <span className="pic"><Bag d={d} /></span> : <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
+const Pic = ({ d }) => LABELS[dripKey(d)] ? <span className="pic"><Bag d={d} /></span> : <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
 
 export default function IVTherapy() {
   const [group, setGroup] = useState('All');
