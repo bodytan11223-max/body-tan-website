@@ -252,7 +252,7 @@ export default function IVTherapy() {
     <>
       <Head>
         <title>IV Therapy | Body Tan and Wellness, Brooklyn</title>
-        <meta name="description" content="IV drips, NAD+ and bonus vitamin shots at the Body Tan drip bar on Avenue U in Brooklyn. IV services provided by Abramov Wellness Family Health." />
+        <meta name="description" content="IV drips, NAD+ and bonus vitamin shots at the Body Tan drip lounge on Avenue U in Brooklyn. IV services provided by Abramov Wellness Family Health." />
         {HIDDEN && <meta name="robots" content="noindex, nofollow" />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/png" href="/favicon.png" />
@@ -271,7 +271,7 @@ export default function IVTherapy() {
       <header className="hero"><div className="wrap">
         <p className="eye">IV Therapy</p>
         <h1>Your Glow,<em>From the Inside</em></h1>
-        <p>IV therapy is now available at the Body Tan drip bar.</p>
+        <p>IV therapy is now available at the Body Tan drip lounge.</p>
         <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">Pick a time</a></div>
       </div>
         <img className="heropic" src="/iv/hero.jpg" alt="Five Body Tan IV bags in deep colors" width="1600" height="760" />
@@ -392,7 +392,7 @@ export default function IVTherapy() {
               <label className="f">Allergies<input id="allergies" required placeholder="Write none if none" value={health.allergies || ''} onChange={(e) => setHealth({ ...health, allergies: e.target.value })} /></label>
               <label className="f">Medicines and supplements you take<input id="meds" required placeholder="Write none if none" value={health.meds || ''} onChange={(e) => setHealth({ ...health, meds: e.target.value })} /></label>
             </div>
-            <div className="row"><button className="gold">Finish</button><button type="button" className="line" onClick={() => next('done')}>I’ll do this at the drip bar</button></div>
+            <div className="row"><button className="gold">Finish</button><button type="button" className="line" onClick={() => next('done')}>I’ll do this at the drip lounge</button></div>
           </form>}
 
           {step === 'done' && <>
@@ -411,7 +411,7 @@ export default function IVTherapy() {
         <h2>Before You<em>Come In</em></h2>
         <div className="cols">
           <div>
-            <details open><summary>Who gives the drip?</summary><p>IV services at the Body Tan drip bar are provided by Abramov Wellness Family Health, a separate medical practice.</p></details>
+            <details open><summary>Who gives the drip?</summary><p>IV services at the Body Tan drip lounge are provided by Abramov Wellness Family Health, a separate medical practice.</p></details>
             <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, and the full $100 comes off your IV.</p></details>
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is a spray tan?</summary><p>About 10 minutes for a full body, done by hand. It’s $75, or three for $200. We book 15 minutes so you have time to change. Spray tans run from 3 to 5pm.</p></details>
