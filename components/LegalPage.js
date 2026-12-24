@@ -37,7 +37,7 @@ export default function LegalPage({ title, description, children }) {
       </main>
       <footer>
         <div>&copy; 1989&ndash;2026 Body Tan And Wellness Center &middot; Brooklyn, NY</div>
-        <div>Operated by ESB Retail Inc.</div>
+        <div>Operated by ESB Retail Corp.</div>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms &amp; Conditions</a>
         <a href="/health-safety">Health &amp; Safety</a>
@@ -49,7 +49,7 @@ export default function LegalPage({ title, description, children }) {
 export function ContactBlock() {
   return (
     <p>
-      ESB Retail Inc.<br />
+      ESB Retail Corp.<br />
       Body Tan And Wellness Center<br />
       721 Avenue U, Brooklyn, NY 11223<br />
       Phone: <a href="tel:7183752167">718-375-2167</a>
