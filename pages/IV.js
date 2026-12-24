@@ -299,7 +299,7 @@ export default function IVTherapy() {
       <header className="hero"><div className="wrap">
         <p className="eye">IV Therapy</p>
         <h1>Your Glow,<em>From the Inside</em></h1>
-        <p>IV therapy is now available at the Body Tan drip lounge.</p>
+        <p>IV therapy is now available at Body Tan.</p>
         <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">Pick a time</a></div>
       </div>
         <img className="heropic" src="/iv/hero.jpg" alt="Five Body Tan IV bags in deep colors" width="1600" height="760" />
