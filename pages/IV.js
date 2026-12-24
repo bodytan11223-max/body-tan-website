@@ -9,6 +9,7 @@ const MEDS_NOTE = 'Includes medication. The clinician decides whether it is righ
 const DRIPS = [
   { id: 'hydrate', group: 'Everyday', name: 'Hydrate', aka: 'Fluids and electrolytes', price: 240, line: 'Fluids in. Feet up.', has: ['IV fluids', 'Electrolytes'] },
   { id: 'energize', group: 'Everyday', name: 'Energize', aka: 'Energy', price: 290, line: 'B vitamins and C for the days that don’t end.', has: VITS },
+  { id: 'b12', mins: 30, group: 'Everyday', name: 'Quick B12', aka: 'About 30 minutes', price: 159, line: 'In, B12, back to your day.', has: ['IV fluids', 'Vitamin B12'], note: 'Four a month is $540 with the Quick B12 plan. The clinician decides how often is right for you.' },
   { id: 'myers', group: 'Everyday', name: 'Myers’ Cocktail', aka: 'Vitamins and magnesium', price: 290, line: 'The classic, in one bag.', has: [...VITS, 'Magnesium'] },
   { id: 'cleanse', group: 'Everyday', name: 'Cleanse', aka: 'A fresh start', price: 290, line: 'Overdid it lately? Start fresh.', has: ['Full ingredient list coming soon'] },
   { id: 'defend', group: 'Everyday', name: 'Defend Immunity', aka: 'Vitamin C and glutathione', price: 240, line: 'Backup for cold season.', has: [...VITS, 'Glutathione'] },
@@ -34,9 +35,11 @@ const PLANS = [
   { id: 'one', name: 'Monthly', price: 260, per: '1 drip a month', pick: 'Any drip up to $290', save: 'Save up to $55 a month', covers: (d) => d.price <= 290 },
   { id: 'two', name: 'Twice monthly', price: 480, per: '2 drips a month', pick: 'Any drips up to $290', save: 'Save up to $125 a month', covers: (d) => d.price <= 290, top: true },
   { id: 'nad', name: 'NAD+ monthly', price: 420, per: '1 NAD+ drip a month', pick: 'Starter dose', save: 'Save up to $85 a month', covers: (d) => d.id === 'nad-1' },
+  { id: 'b12', name: 'Quick B12', price: 540, per: 'Up to 4 drips a month', pick: 'Quick B12', save: 'Save up to $96 a month', covers: (d) => d.id === 'b12', noBoost: true },
 ];
-const PLAN_PERKS = ['One free $25 boost every month', 'Unused drips roll over one month', 'No minimum, cancel any time'];
+const PLAN_PERKS = ['One free $25 boost every month (not with Quick B12)', 'Unused drips roll over one month', 'No minimum, cancel any time'];
 const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
+const B12_SHOT = 35; // B12 shot on its own, without a drip
 const IN_DRIP = ['Vitamin C']; // goes into the drip, not given as a shot
 const shotLabel = (s) => s + (IN_DRIP.includes(s) ? ' (in your drip)' : ' shot');
 // One calendar, three services. Each has its own hours and spots, so a booked IV never blocks a spray tan.
@@ -106,7 +109,7 @@ h1,h2,h3{font-weight:400;line-height:1.2;text-wrap:balance}h1{font-size:clamp(38
 .card em,dialog em{font-style:normal;font-size:13.5px;color:#A67840}.card small{font-size:14px;color:#666;margin-top:8px}
 .pic{display:block;overflow:hidden;background:#F8F3EE}.pic img{display:block;width:100%;height:auto;transition:transform .4s}
 .card.ask{background:#fff;border-color:#C9935A;justify-content:center;padding:28px 0}.ask .gold{margin-top:20px;align-self:center}
-.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
+html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
 .mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
 .perks{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 24px;color:#666}.txt{border:0;background:none;text-decoration:underline;min-height:32px;padding:0 4px}
 dialog .pic{margin:-32px -32px 22px}dialog .pic img{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
@@ -129,7 +132,7 @@ label.f{display:block;font-size:15px;margin-bottom:18px}label.f input,label.f se
 .sum{border-top:1px solid rgba(201,147,90,.4);padding-top:16px;margin:18px 0 22px}.sum div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}.sum .tot{font-size:22px;border-top:1px solid rgba(201,147,90,.2);margin-top:8px;padding-top:12px}
 .info{padding-block:72px}.info .cols{gap:48px;margin-top:24px}details{border-bottom:1px solid rgba(201,147,90,.4)}summary{cursor:pointer;padding:16px 0;font-size:17px}details p{padding-bottom:18px;color:#555}
 footer{background:#fff;padding-block:36px;text-align:center;font-size:14px;color:#666}footer img{height:80px;width:auto}footer p{max-width:72ch;margin:14px auto}
-@media(max-width:820px){.hero .in,.cols{grid-template-columns:minmax(0,1fr)}html .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:span 2}html .plans{grid-template-columns:minmax(0,1fr)}.plans>:last-child:nth-child(odd){grid-column:auto}.links a:not(.gold){display:none}}
+@media(max-width:820px){.hero .in,.cols{grid-template-columns:minmax(0,1fr)}html .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:span 2}html .plans{grid-template-columns:minmax(0,1fr)!important}.plans>:last-child:nth-child(odd){grid-column:auto}.links a:not(.gold){display:none}}
 @media(max-width:560px){html .grid:not(.plans){gap:10px}.card>:not(.pic){margin-inline:10px}.card b{font-size:18px}.card small{font-size:14px}.card .p{font-size:15px}.card{padding-bottom:18px}.ask{padding-block:28px}.grid:not(.plans)>.card:not(.ask):last-child:nth-child(odd) .pic{width:50%;margin-inline:auto}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.menu,.book,.info{padding-block:52px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 `;
@@ -162,7 +165,7 @@ export default function IVTherapy() {
   const chosen = DRIPS.find((d) => d.id === drip);
   const plan = PLANS.find((p) => p.id === planId);
   const bookable = DRIPS.filter((d) => !d.consult && (!plan || plan.covers(d)));
-  const choosePlan = (p) => { setPlanId(p.id); if (!chosen || !p.covers(chosen)) { setDrip(p.id === 'nad' ? 'nad-1' : ''); setHour(null); } pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
+  const choosePlan = (p) => { setPlanId(p.id); if (!chosen || !p.covers(chosen)) { setDrip(p.id === 'nad' ? 'nad-1' : p.id === 'b12' ? 'b12' : ''); setHour(null); } pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
   const pickService = (k) => { if (k !== svc) { setSvc(k); setHour(null); } };
   const go = (id) => document.getElementById(id).scrollIntoView();
   const choose = (id) => { dlg.current.close(); setDrip(id); if (plan && !plan.covers(DRIPS.find((d) => d.id === id))) setPlanId(null); setHour(null); pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
@@ -198,7 +201,7 @@ export default function IVTherapy() {
   const iv = visit.find((v) => v.svc === 'iv');
   const spray = visit.find((v) => v.svc === 'spray');
   const sprayPrice = pack ? SERVICES.spray.pack.price : SERVICES.spray.price;
-  const freeBoost = plan && iv && shots.some((x) => SHOTS[x] === 25) ? 25 : 0;
+  const freeBoost = plan && !plan.noBoost && iv && shots.some((x) => SHOTS[x] === 25) ? 25 : 0;
   const total = (iv && chosen ? (plan ? plan.price : chosen.price) : 0) - freeBoost + shots.reduce((n, s) => n + SHOTS[s], 0) + (spray ? sprayPrice : 0) + (visit.some((v) => v.svc === 'consult') && !iv ? SERVICES.consult.price : 0);
   const talk = visit.find((v) => v.svc === 'consult');
   const fee = SERVICES.consult.price;
@@ -267,6 +270,7 @@ export default function IVTherapy() {
                 <em>{d.aka}</em><small>{d.line}</small>
               </button>
             ))}
+            {g === 'Everyday' && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><a className="gold" href="tel:7183752167">Call {PHONE}</a></div>}
             {g === 'Specialty' && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
           </div>
         </div>)}
@@ -291,7 +295,7 @@ export default function IVTherapy() {
           <button className="x" aria-label="Close" onClick={() => dlg.current.close()}>×</button>
           <Pic d={open} />
           <h3 id="dt">{open.name}</h3><em>{open.aka}</em><div className="p">{open.consult ? 'from ' : ''}{money(open.price)}</div>
-          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{open.line}</p>{open.mins && <p>Allow about {open.mins / 60} hours.</p>}
+          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{open.line}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
           {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}</button>}
@@ -346,7 +350,7 @@ export default function IVTherapy() {
           </form>}
 
           {step === 'shots' && iv && <>
-            <p style={{ fontSize: 18 }}>{dripName(chosen)}, {longDate(iv.date)} at {clock(iv.at)}. Add a boost to the same visit, from {money(25)}.{plan && ' Your plan covers one $25 boost.'}</p>
+            <p style={{ fontSize: 18 }}>{dripName(chosen)}, {longDate(iv.date)} at {clock(iv.at)}. Add a boost to the same visit, from {money(25)}.{plan && !plan.noBoost && ' Your plan covers one $25 boost.'}</p>
             <div className="shots">{Object.keys(SHOTS).filter((s) => !(s === 'Vitamin C' && chosen.has.includes('High-dose vitamin C'))).map((s) => {
               const on = shots.includes(s);
               return <button key={s} className="shot" aria-pressed={on} onClick={() => setShots(on ? shots.filter((x) => x !== s) : [...shots, s])}>{chosen.has.includes(s) ? 'Extra ' + s.replace('Vitamin', 'vitamin').replace('Biotin', 'biotin').replace('Glutathione', 'glutathione') : s}<span>{(on ? 'Added, ' : '+ ') + money(SHOTS[s])}{IN_DRIP.includes(s) && ', goes in your drip'}</span></button>;
