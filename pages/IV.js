@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 
 // ---- EDIT HERE: menu, prices, shots, hours ----
+const byPrice = (a, b) => a.price - b.price; // menus always show lowest price first
 const VITS = ['B complex', 'Vitamin B12', 'Vitamin C'];
 const MEDS_NOTE = 'Includes medication. The clinician decides whether it is right for you.';
 // aka = the short line under the name. Pictures: /public/iv/<photo or id>.jpg, with the name printed on the bag,
@@ -30,7 +31,7 @@ export const DRIPS = [
   { id: 'nad-3', photo: 'nad', level: 'High', mins: 240, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 960, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, high dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
   { id: 'recharge', group: 'Specialty', name: 'Recharge', aka: 'Niagen', price: 780, line: 'The shorter sit. In and out in about an hour.', has: ['Niagen (nicotinamide riboside)'], note: 'The clinician sets your dose.' },
   { id: 'restore', group: 'Specialty', name: 'Restore', aka: 'Iron', price: 480, consult: true, line: 'For low iron, confirmed by a blood test.', has: ['IV iron', 'At least 30 minutes of monitoring afterward'], note: 'You need recent blood work and the clinician’s approval first. Iron can cause serious allergic reactions, so it starts with a consultation. The $100 fee goes toward your IV.' },
-];
+].sort(byPrice);
 // Shown when someone opens a drip: what it's for and how you may feel after. Draft wording: the clinician must approve it.
 const ABOUT = {
   hydrate: "Plain hydration, for days when you’re run dry from heat, travel, a workout or not drinking enough. If you came in thirsty and worn out, you may feel fresher by the time the bag is done. Most people go right back to their day.",
@@ -62,7 +63,7 @@ const PLANS = [
   { id: 'two', name: 'Twice monthly', price: 480, list: ['Free consultation', '2 drips a month (any drips up to $290)', '1 free $25 booster a month'], save: 'Save up to $125 a month', covers: (d) => d.price <= 290, top: true },
   { id: 'nad', name: 'NAD+ monthly', price: 420, list: ['Free consultation', '1 NAD+ drip a month (starter dose)', '1 free $25 booster a month'], save: 'Save up to $85 a month', covers: (d) => d.id === 'nad-1' },
   { id: 'b12', name: 'Quick B12', price: 540, list: ['Free consultation', 'Up to 4 Quick B12 drips a month'], save: 'Save up to $96 a month', covers: (d) => d.id === 'b12', noBoost: true },
-];
+].sort(byPrice);
 const PLAN_PERKS = ['Unused drips roll over one month', 'No minimum, cancel any time'];
 export const SHOTS = { 'Vitamin B12': 25, 'B complex': 25, 'Biotin': 25, 'Vitamin C': 25, 'Vitamin D': 25, 'Glutathione': 35, 'CoQ10': 35 };
 export const B12_SHOT = 35; // B12 shot on its own, without a drip
