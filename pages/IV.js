@@ -12,18 +12,20 @@ export const DRIPS = [
   { id: 'energize', group: 'Everyday', name: 'Energize', aka: 'Energy', price: 290, line: 'B vitamins and C for the days that don’t end.', has: VITS },
   { id: 'b12', mins: 30, group: 'Everyday', name: 'Quick B12', aka: 'About 30 minutes', price: 159, line: 'In, B12, back to your day.', has: ['IV fluids', 'Vitamin B12'], note: 'Four a month is $540 with the Quick B12 plan. The clinician decides how often is right for you.' },
   { id: 'myers', group: 'Everyday', name: 'Myers’ Cocktail', aka: 'Vitamins and magnesium', price: 290, line: 'The classic, in one bag.', has: [...VITS, 'Magnesium', 'Calcium'], note: 'Tell the clinician if you have kidney or heart problems, or take digoxin.' },
-  { id: 'cleanse', group: 'Everyday', name: 'Cleanse', aka: 'A fresh start', price: 290, line: 'Overdid it lately? Start fresh.', has: ['Full ingredient list coming soon'] },
+  { id: 'reset', group: 'Everyday', name: 'Reset', aka: 'A fresh start', price: 240, line: 'Long flight. Long weekend. Long week ahead.', has: ['IV fluids', 'B complex', 'Magnesium', 'Zinc', 'Manganese', 'Copper'], note: 'Tell the clinician if you have kidney or heart problems. If you have a fever or feel sick, wait until you’re better. Leg pain or swelling, chest pain or trouble breathing after a flight needs medical care right away, not a drip.' },
   { id: 'defend', group: 'Everyday', name: 'Defend Immunity', aka: 'Vitamin C and glutathione', price: 240, line: 'Backup for cold season.', has: ['Vitamin C', 'Glutathione', 'Zinc'] },
   { id: 'vitc', group: 'Everyday', name: 'Vitamin C', aka: 'One vitamin, one bag', price: 240, line: 'Just the C, nothing else to think about.', has: ['IV fluids', 'Vitamin C'], note: 'The clinician sets your dose. A higher dose may need a blood test (G6PD) first.' },
   { id: 'glow', group: 'Everyday', name: 'Glow', aka: 'Beauty', price: 290, line: 'Biotin, vitamin C and glutathione. Skin day.', has: [...VITS, 'Biotin', 'Glutathione'] },
+  { id: 'focus', group: 'Everyday', name: 'Focus', aka: 'Taurine, ALA and B6', price: 240, line: 'For days with too many tabs open.', has: ['IV fluids', 'Taurine', 'Vitamin B6', 'Alpha lipoic acid'], note: 'Tell the clinician if you have diabetes, low blood sugar or a thyroid problem, or could be pregnant.' },
   { id: 'golden', group: 'Everyday', name: 'Golden Glow', aka: 'For tan lovers', price: 240, line: 'For skin that looks its best with a tan.', has: ['IV fluids', 'Vitamin C', 'Biotin', 'Zinc'], note: 'This drip doesn’t tan you or deepen a tan. Ask the clinician before you tan the same day.' },
-  { id: 'hangover', group: 'Bounce back', name: 'Hangover', aka: 'The morning after', price: 290, line: 'Last night was fun. This is for today.', has: [...VITS, 'Anti-nausea medication', 'Anti-inflammatory medication'], note: MEDS_NOTE },
+  { id: 'hangover', group: 'Bounce back', name: 'Hangover', aka: 'The morning after', price: 290, line: 'Last night was fun. This is for today.', has: ['B complex', 'Magnesium', 'Zinc', 'Manganese', 'Copper', 'Anti-nausea medication'], note: MEDS_NOTE + ' Tell them if you have a heart rhythm problem or kidney problems.' },
   { id: 'settle', group: 'Bounce back', name: 'Settle', aka: 'Upset stomach', price: 290, line: 'Easy on the stomach. Nothing to swallow.', has: [...VITS, 'Antacid', 'Anti-nausea medication'], note: MEDS_NOTE + ' See a doctor first if you have a high fever, blood, severe pain, or can’t keep fluids down for a day.' },
   { id: 'migraine', group: 'Bounce back', name: 'Migraine Relief', aka: 'Magnesium and B12', price: 340, line: 'A quiet chair and a slow drip.', has: ['Vitamin B12', 'Magnesium', 'Anti-nausea medication', 'Anti-inflammatory medication', 'Diphenhydramine'], note: MEDS_NOTE + ' Diphenhydramine can make you drowsy, so plan a ride home. A sudden, severe headache needs emergency care, not a drip.' },
   { id: 'pms', group: 'Bounce back', name: 'PMS', aka: 'That time of the month', price: 240, line: 'Heat pad, blanket, drip.', has: ['IV fluids', 'B complex', 'Vitamin B6', 'Vitamin B12', 'Magnesium', 'Calcium'], note: 'Tell the clinician if you have kidney or heart problems, take digoxin, or could be pregnant. See a doctor for severe pain or very heavy bleeding.' },
   { id: 'prefast', group: 'Fasting and Recovery', name: 'Pre-Fast', aka: 'Before a fast', price: 240, line: 'Fill up today. Fast tomorrow.', has: ['IV fluids', 'Electrolytes', 'B vitamins'] },
   { id: 'postfast', group: 'Fasting and Recovery', name: 'Post-Fast', aka: 'After a fast', price: 240, line: 'Fast’s over. Welcome back.', has: ['IV fluids', 'Electrolytes', 'Vitamins'] },
   { id: 'recovery', group: 'Fasting and Recovery', name: 'Recovery', aka: 'After a workout', price: 340, line: 'You did the work. Now sit down.', has: ['B complex', 'Vitamin C', 'Amino acids', 'Magnesium', 'Zinc', 'Manganese', 'Copper'], note: 'The amino acids are arginine, lysine, proline and carnitine. Tell the clinician if you have kidney or heart problems, or take blood thinners or blood pressure medicine.' },
+  { id: 'longevity', group: 'Specialty', name: 'Longevity', aka: 'Healthy aging', price: 290, line: 'Playing the long game.', has: ['B complex', 'Vitamin B12', 'Magnesium', 'Acetylcysteine (NAC)'], note: 'Tell the clinician if you have asthma or kidney problems, or take nitroglycerin or blood thinners.' },
   { id: 'defendmax', group: 'Specialty', name: 'Defend Immunity Max', aka: 'High-dose vitamin C', price: 360, line: 'Defend Immunity, turned all the way up.', has: ['B complex', 'Vitamin B12', 'High-dose vitamin C', 'High-dose glutathione', 'Zinc'], note: 'High-dose vitamin C may need a blood test (G6PD) first.' },
   { id: 'allin', group: 'Specialty', name: 'All-Inclusive', aka: 'The full vitamin mix', price: 360, line: 'Can’t pick one? Take them all.', has: [...VITS, 'MIC', 'Magnesium', 'Glutathione', 'Biotin', 'Zinc'] },
   { id: 'nad-1', photo: 'nad', level: 'Starter', mins: 90, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 480, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, starter dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
@@ -38,18 +40,20 @@ const ABOUT = {
   energize: "B vitamins and vitamin C, for busy stretches when you feel low on energy. Some people feel more awake the same day, others notice nothing big. It isn’t a caffeine kick, so there’s no crash.",
   b12: "A short drip with one job: vitamin B12, which your body uses to turn food into energy. If you run low on B12, you may feel the difference over the next few days. If your levels are already fine, expect it to be subtle.",
   myers: "The best-known vitamin drip, with B vitamins, B12, vitamin C, magnesium and calcium. People choose it as an all-around pick-me-up. The magnesium and calcium can feel warm going in, and many people leave feeling relaxed.",
-  cleanse: "For when you want a reset after travel, late nights or a run of heavy meals. Plan on a quiet hour in the chair and an easy rest of the day. We’ll add more here once the ingredient list is final.",
+  reset: "Fluids, B vitamins and minerals for after travel, a packed weekend or a week that wore you out. Plan on a quiet hour in the chair. Many people leave feeling hydrated and rested, and the magnesium can feel warm going in.",
   defend: "Vitamin C, glutathione and zinc, for cold season, travel or a busy stretch around people. It supports your normal immune system, but it won’t stop or cure a cold. Most people feel hydrated and rested afterward.",
   vitc: "Vitamin C and fluids, for people who want just that one vitamin. It’s an antioxidant, and your body uses it for skin and normal immune function. You’ll likely feel hydrated afterward, without a big energy change.",
   glow: "Our beauty drip, with biotin, vitamin C and glutathione, picked with skin, hair and nails in mind. Skin can look a little fresher when you’re well hydrated. Hair and nails grow slowly, so don’t expect a change there overnight.",
+  focus: "Fluids with taurine, alpha lipoic acid and vitamin B6, for busy days when your mind feels stretched thin. Alpha lipoic acid is an antioxidant that can lower blood sugar, so eat something before you come in. Research on drips for focus is limited, so some people don’t notice a change.",
   golden: "Made for people who tan: fluids, vitamin C, biotin and zinc, chosen with skin in mind. Hydrated skin tends to look smoother and less dry, which shows off a tan. You should feel refreshed afterward.",
-  hangover: "Fluids, vitamins and medicine for nausea and aches, for the day after a big night. Many people feel less queasy and less achy by the end of the bag. You may still be tired, so take it easy and don’t drive if you feel drowsy.",
+  hangover: "Fluids, B vitamins, minerals and anti-nausea medicine, for the day after a big night. Many people feel less queasy by the end of the bag. You may still be tired, so take it easy and don’t drive if you feel drowsy.",
   settle: "Fluids plus medicine for an upset, queasy stomach, for when it’s hard to keep things down. Your stomach may feel calmer by the end of the drip. Go slow with food and drink for the rest of the day.",
   migraine: "Magnesium, B12 and medicine for pain and nausea, for people who already know they get migraines. Relief varies: some people feel better before they leave, others need more time. Expect to feel sleepy, and plan a ride home.",
   pms: "Fluids, magnesium, calcium and B vitamins, including B6 and B12, for the days before or during your period. The magnesium and calcium can feel warm going in, and many people leave feeling relaxed. Research on drips for PMS is limited, so results vary.",
   prefast: "Fluids, electrolytes and B vitamins before you start a fast, so you go in well hydrated. You may feel comfortably full of fluids and need the bathroom soon after. Eat your normal meal too, because a drip doesn’t replace food.",
   postfast: "Fluids, electrolytes and vitamins to help you rehydrate once a fast is over. If you’re lightheaded or drained from not drinking, you may feel steadier afterward. Tell the clinician how long you fasted, and start back with a light meal.",
   recovery: "For after a hard workout, race or game, with fluids, vitamins, amino acids, magnesium and zinc. You may feel rehydrated and more relaxed. Sore muscles still need rest, food and sleep.",
+  longevity: "B vitamins, B12, magnesium and acetylcysteine (NAC), which your body uses to make glutathione, an antioxidant. People choose it with healthy aging in mind, but research hasn’t shown that a drip slows aging. NAC can cause flushing, itching or a reaction in some people, so tell the nurse right away if you feel off.",
   defendmax: "The bigger version of Defend Immunity, with high-dose vitamin C, more glutathione and added zinc. It supports your normal immune system, but it doesn’t treat or prevent illness. Most people feel hydrated and rested, and some feel a little queasy if it runs fast.",
   allin: "Everything in our vitamin lineup in one bag, for people who don’t want to choose. You get B vitamins, vitamin C, magnesium, glutathione, biotin and zinc. Many people leave feeling hydrated and relaxed, and the magnesium can feel warm.",
   nad: "NAD+ is something your cells use to make energy, and people choose it for focus and healthy aging. The research on drips is still early, and results vary. While it runs you may feel warm, queasy or tight in the chest, so tell the nurse and they’ll slow it down.",
@@ -80,10 +84,10 @@ export const SHOT_INFO = [
 ];
 // Which shots go with which drip. Links both pages to each other.
 export const PAIRS = {
-  hydrate: ['b12', 'vitc'], energize: ['coq10', 'vitd'], b12: ['bcomplex', 'vitd'], myers: ['gluta', 'coq10'], cleanse: ['gluta', 'b12'],
-  defend: ['vitd', 'coq10'], vitc: ['gluta', 'bcomplex'], glow: ['coq10', 'vitd'], golden: ['b12', 'coq10'], hangover: ['gluta', 'vitd'],
+  hydrate: ['b12', 'vitc'], energize: ['coq10', 'vitd'], b12: ['bcomplex', 'vitd'], myers: ['gluta', 'coq10'], reset: ['gluta', 'b12'],
+  defend: ['vitd', 'coq10'], vitc: ['gluta', 'bcomplex'], glow: ['coq10', 'vitd'], golden: ['b12', 'coq10'], focus: ['b12', 'coq10'], hangover: ['gluta', 'vitd'],
   settle: ['gluta', 'vitd'], migraine: ['bcomplex', 'coq10'], pms: ['vitd', 'vitc'], prefast: ['b12', 'vitc'], postfast: ['b12', 'bcomplex'], recovery: ['coq10', 'biotin'],
-  defendmax: ['vitd', 'biotin'], allin: ['vitd', 'coq10'], nad: ['b12', 'gluta'], recharge: ['b12', 'biotin'], restore: ['b12', 'vitc'],
+  longevity: ['coq10', 'vitd'], defendmax: ['vitd', 'biotin'], allin: ['vitd', 'coq10'], nad: ['b12', 'gluta'], recharge: ['b12', 'biotin'], restore: ['b12', 'vitc'],
 };
 export const dripKey = (d) => d.photo || d.id;
 const IN_DRIP = ['Vitamin C']; // goes into the drip, not given as a shot
@@ -150,15 +154,15 @@ h1,h2,h3{font-weight:400;line-height:1.2;text-wrap:balance}h1{font-size:clamp(38
 .tab{min-height:44px;padding:8px 18px;border:1px solid rgba(201,147,90,.4);background:#fff;font-size:14px}.tab[aria-pressed=true]{background:#A67840;border-color:#A67840;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
 .card{text-align:center;background:#F8F3EE;border:1px solid rgba(201,147,90,.15);overflow:hidden;padding:0 0 28px;display:flex;flex-direction:column}
-.card:hover .pic img{transform:scale(1.03)}.card>:not(.pic){margin-inline:20px}.card b{font-weight:400;font-size:24px;line-height:1.25;letter-spacing:.04em;color:#C9935A}
+.card:hover .pic>*{transform:scale(1.03)}.card>:not(.pic){margin-inline:20px}.card b{font-weight:400;font-size:24px;line-height:1.25;letter-spacing:.04em;color:#C9935A}
 .card .t{display:flex;flex-direction:column;gap:6px;align-items:center}.card .p{font-size:17px;color:#1a1a1a;order:2}
 .card em,dialog em{font-style:normal;font-size:13.5px;color:#A67840}.card small{font-size:14px;color:#666;margin-top:8px}
-.pic{display:block;overflow:hidden;background:#F8F3EE}.pic img{display:block;width:100%;height:auto;transition:transform .4s}
+.pic{display:block;overflow:hidden;background:#F8F3EE}.pic>*{display:block;width:100%;height:auto;aspect-ratio:3/4;transition:transform .4s}
 .card.ask{background:#fff;border-color:#C9935A;justify-content:center;padding:28px 0}.ask .gold{margin-top:20px;align-self:center}
 @media(min-width:821px){.grid>.ask:last-child:nth-child(3n+1){grid-column:1/-1}.grid>.ask:last-child:nth-child(3n+2){grid-column:span 2}}html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
 .mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan ul{margin:0;padding-left:20px;list-style:disc;display:grid;gap:6px}.plan li::marker{color:#C9935A}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
 .perks{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 24px;color:#666}.txt{border:0;background:none;text-decoration:underline;min-height:32px;padding:0 4px}
-dialog .pic{margin:-32px -32px 22px}dialog .pic img{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
+dialog .pic{margin:-32px -32px 22px}dialog .pic>*{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
 dialog{margin:auto;border:0;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:32px;background:#fff;color:#1a1a1a}dialog::backdrop{background:rgba(40,25,12,.55)}
 dialog .p{font-size:28px;color:#A67840;margin:6px 0 12px}dialog h3{font-size:30px;padding-right:44px}
 dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bottom:1px solid rgba(201,147,90,.2)}
@@ -186,7 +190,42 @@ footer{background:#fff;padding-block:36px;text-align:center;font-size:14px;color
 
 // Keeps the address in step with what is open, without adding a history entry.
 export const setHash = (k) => { try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + (k ? '#' + k : '')); } catch (e) { /* not needed to view the page */ } };
-const Pic = ({ d }) => <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
+// Bag labels the page prints itself, so the ingredients always match the list above.
+// pic = whose picture to use, size = name size (new names), y = where the ingredients start (name already on the picture).
+const LABELS = {
+  reset: { pic: 'cleanse', size: 84 }, focus: { pic: 'hydrate', size: 82, tint: 'hue-rotate(-62deg)' }, longevity: { pic: 'hydrate', size: 57, tint: 'hue-rotate(28deg)' },
+  myers: { y: 470 }, pms: { y: 446 }, recovery: { y: 434 }, defend: { y: 470 }, hangover: { y: 434 },
+};
+const SHORT = { 'Anti-nausea medication': 'Anti-nausea', 'Acetylcysteine (NAC)': 'Acetylcysteine' };
+const Label = ({ d, dark }) => {
+  const l = LABELS[d.id], top = l.size ? 345 : l.y, first = l.size ? (l.size > 70 ? 465 : 450) : l.y + 17, id = dark ? 'labd' : 'lab';
+  const c = dark ? ['#1f1f1d', '#131212', '#0f0e0e', '#131313'] : ['#31302e', '#1c1c1c', '#141414', '#1a1a1a'];
+  return <g fontFamily="Inter,'Helvetica Neue',Helvetica,Arial,sans-serif">
+    <linearGradient id={id}>{[0, 0.25, 0.7, 1].map((o, i) => <stop key={o} offset={o} stopColor={c[i]} />)}</linearGradient>
+    <rect x="231" y={top} width="268" height={first + 20 * Math.ceil(d.has.length / 2) - 8 - top} fill={'url(#' + id + ')'} />
+    <g transform="rotate(-.4 240 430)">
+      {l.size && <text x="240" y={l.size > 70 ? 424 : 415} fontSize={l.size} fontWeight="600" letterSpacing="-.035em" fill="#fafaf5">{d.name}</text>}
+      {d.has.map((h, i) => <text key={h} x={i % 2 ? 337 : 238} y={first + 20 * Math.floor(i / 2)} fontSize="16" fontWeight="500" letterSpacing="-.01em" fill="#b6b6ba">{SHORT[h] || h}</text>)}
+    </g>
+  </g>;
+};
+const Bag = ({ d }) => {
+  const l = LABELS[d.id], src = '/iv/' + (l.pic || d.id) + '.jpg';
+  return <svg viewBox="0 0 750 1000" role="img" aria-label={d.name + ' IV bag'}>
+    <image href={src} width="750" height="1000" />
+    {l.tint && <>
+      <clipPath id="liquid"><path d="M200 248H552V334H200ZM200 334H226V676H200ZM508 334H552V676H508ZM200 676H552V792H200ZM312 792H358V888H312ZM395 792H442V888H395Z" /></clipPath>
+      <g clipPath="url(#liquid)"><image href={src} width="750" height="1000" style={{ filter: l.tint }} /></g>
+    </>}
+    <Label d={d} />
+  </svg>;
+};
+const HERO = [['reset', 426, 278, 0.644], ['defend', 1009, 277, 0.658]]; // where those two labels sit in the lineup picture
+const Hero = () => <svg className="heropic" viewBox="0 0 1600 760" role="img" aria-label="Five Body Tan IV bags in deep colors">
+  <image href="/iv/hero.jpg" width="1600" height="760" />
+  {HERO.map(([id, x, y, k]) => <g key={id} transform={`translate(${x - 235 * k} ${y - 345 * k}) scale(${k})`}><Label d={DRIPS.find((d) => d.id === id)} dark /></g>)}
+</svg>;
+const Pic = ({ d }) => LABELS[d.id] ? <span className="pic"><Bag d={d} /></span> : <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
 
 export default function IVTherapy() {
   const [group, setGroup] = useState('All');
@@ -305,7 +344,7 @@ export default function IVTherapy() {
         <p>IV therapy is now available at Body Tan.</p>
         <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">Pick a time</a></div>
       </div>
-        <img className="heropic" src="/iv/hero.jpg" alt="Five Body Tan IV bags in deep colors" width="1600" height="760" />
+        <Hero />
         <p className="by">IV services provided by Abramov Wellness Family Health.</p>
       </header>
 
