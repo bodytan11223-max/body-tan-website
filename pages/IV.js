@@ -15,6 +15,7 @@ const DRIPS = [
   { id: 'defend', group: 'Everyday', name: 'Defend Immunity', aka: 'Vitamin C and glutathione', price: 240, line: 'Backup for cold season.', has: [...VITS, 'Glutathione'] },
   { id: 'vitc', group: 'Everyday', name: 'Vitamin C', aka: 'One vitamin, one bag', price: 240, line: 'Just the C, nothing else to think about.', has: ['IV fluids', 'Vitamin C'], note: 'The clinician sets your dose. A higher dose may need a blood test (G6PD) first.' },
   { id: 'glow', group: 'Everyday', name: 'Glow', aka: 'Beauty', price: 290, line: 'Biotin, vitamin C and glutathione. Skin day.', has: [...VITS, 'Biotin', 'Glutathione'] },
+  { id: 'golden', group: 'Everyday', name: 'Golden Glow', aka: 'For tan lovers', price: 240, line: 'For skin that looks its best with a tan.', has: ['IV fluids', 'Vitamin C', 'Biotin', 'Zinc'], note: 'This drip doesn’t tan you or deepen a tan. Ask the clinician before you tan the same day.' },
   { id: 'hangover', group: 'Bounce back', name: 'Hangover', aka: 'The morning after', price: 290, line: 'Last night was fun. This is for today.', has: [...VITS, 'Anti-nausea medication', 'Anti-inflammatory medication'], note: MEDS_NOTE },
   { id: 'settle', group: 'Bounce back', name: 'Settle', aka: 'Upset stomach', price: 290, line: 'Easy on the stomach. Nothing to swallow.', has: [...VITS, 'Antacid', 'Anti-nausea medication'], note: MEDS_NOTE + ' See a doctor first if you have a high fever, blood, severe pain, or can’t keep fluids down for a day.' },
   { id: 'migraine', group: 'Bounce back', name: 'Migraine Relief', aka: 'Magnesium and B12', price: 340, line: 'A quiet chair and a slow drip.', has: ['Vitamin B12', 'Magnesium', 'Anti-nausea medication', 'Anti-inflammatory medication', 'Diphenhydramine'], note: MEDS_NOTE + ' Diphenhydramine can make you drowsy, so plan a ride home. A sudden, severe headache needs emergency care, not a drip.' },
@@ -109,7 +110,7 @@ h1,h2,h3{font-weight:400;line-height:1.2;text-wrap:balance}h1{font-size:clamp(38
 .card em,dialog em{font-style:normal;font-size:13.5px;color:#A67840}.card small{font-size:14px;color:#666;margin-top:8px}
 .pic{display:block;overflow:hidden;background:#F8F3EE}.pic img{display:block;width:100%;height:auto;transition:transform .4s}
 .card.ask{background:#fff;border-color:#C9935A;justify-content:center;padding:28px 0}.ask .gold{margin-top:20px;align-self:center}
-html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
+@media(min-width:821px){.grid>.ask:last-child:nth-child(3n+1){grid-column:1/-1}}html .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.gh{font-size:24px;letter-spacing:.04em;margin-top:52px}.gh+.grid{margin-top:16px}
 .mem{background:#F8F3EE;padding-block:88px}.plan{background:#fff;border:1px solid rgba(201,147,90,.15);padding:32px 28px;display:flex;flex-direction:column;gap:12px}.plan.top{border-color:#C9935A}.plan h3{font-size:24px;letter-spacing:.04em;color:#C9935A}.big{font-size:44px;line-height:1.1}.big small{font-size:15px;color:#666}.plan .sv{color:#A67840;flex:1}.plan .line,.plan .gold{width:100%}
 .perks{margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 24px;color:#666}.txt{border:0;background:none;text-decoration:underline;min-height:32px;padding:0 4px}
 dialog .pic{margin:-32px -32px 22px}dialog .pic img{width:auto;height:min(34vh,300px);margin:auto}.lv{margin-bottom:14px}
@@ -270,7 +271,7 @@ export default function IVTherapy() {
                 <em>{d.aka}</em><small>{d.line}</small>
               </button>
             ))}
-            {g === 'Everyday' && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><a className="gold" href="tel:7183752167">Call {PHONE}</a></div>}
+            {g === 'Everyday' && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a></div>}
             {g === 'Specialty' && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
           </div>
         </div>)}
