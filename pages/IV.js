@@ -31,7 +31,8 @@ export const DRIPS = [
   { id: 'nad-1', photo: 'nad', level: 'Starter', mins: 90, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 480, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, starter dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
   { id: 'nad-2', photo: 'nad', level: 'Mid', mins: 180, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 780, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, mid dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
   { id: 'nad-3', photo: 'nad', level: 'High', mins: 240, group: 'Specialty', name: 'NAD+', aka: 'Three dose levels', price: 960, line: 'The one people ask for by name. Bring a book.', has: ['NAD+, high dose'], note: 'The clinician sets your dose. NAD+ runs slowly.' },
-  { id: 'recharge', group: 'Specialty', name: 'Recharge', aka: 'Niagen', price: 780, line: 'The shorter sit. In and out in about an hour.', has: ['Niagen (nicotinamide riboside)'], note: 'The clinician sets your dose.' },
+  { id: 'recharge-1', photo: 'recharge', level: 'Niagen', group: 'Specialty', name: 'Niagen', aka: 'Two dose levels', price: 399, line: 'The shorter sit. In and out in about an hour.', has: ['Niagen (nicotinamide riboside)'], note: 'The clinician sets your dose.' },
+  { id: 'recharge-2', photo: 'recharge', level: 'Niagen Max', group: 'Specialty', name: 'Niagen Max', aka: 'Two dose levels', price: 780, line: 'The shorter sit. In and out in about an hour.', has: ['Niagen (nicotinamide riboside), higher dose'], note: 'The clinician sets your dose.' },
   { id: 'restore', group: 'Specialty', name: 'Restore', aka: 'Iron', price: 480, consult: true, line: 'For low iron, confirmed by a blood test.', has: ['IV iron', 'At least 30 minutes of monitoring afterward'], note: 'You need recent blood work and the clinician’s approval first. Iron can cause serious allergic reactions, so it starts with a consultation. The $100 fee goes toward your IV.' },
 ].sort(byPrice);
 // Shown when someone opens a drip: what it's for and how you may feel after. Draft wording: the clinician must approve it.
@@ -60,7 +61,7 @@ const ABOUT = {
   recharge: "Niagen is a form of vitamin B3 that your body turns into NAD+. People choose it for the same reasons as NAD+, with a shorter visit. Research is still early, so some people feel more energy and some don’t notice a change.",
   restore: "Iron for people whose blood test shows they’re low and whose clinician agrees an IV makes sense. You probably won’t feel different the same day, since energy usually builds over a few weeks. You’ll stay at least 30 minutes afterward so we can watch for a reaction.",
 };
-const dripName = (d) => d.name + (d.level ? ', ' + d.level.toLowerCase() : '');
+const dripName = (d) => d.name + (d.level && d.level !== d.name ? ', ' + d.level.toLowerCase() : '');
 // Memberships: covers = which drips a plan pays for.
 const PLANS = [
   { id: 'one', name: 'Monthly', price: 250, list: ['Free consultation', '1 drip a month (any drip up to $290)', '1 free $25 booster a month'], save: 'Save up to $65 a month', covers: (d) => d.price <= 290 },
@@ -195,8 +196,9 @@ export const setHash = (k) => { try { window.history.replaceState(window.history
 const LABELS = {
   reset: { pic: 'cleanse', size: 84 }, focus: { pic: 'hydrate', size: 82, tint: 'hue-rotate(-62deg)' }, longevity: { pic: 'hydrate', size: 57, tint: 'hue-rotate(28deg)', fade: 'hue-rotate(-90deg)' },
   myers: { y: 470, tint: 'url(#pale)' }, pms: { y: 446 }, recovery: { y: 434 }, defend: { y: 470 }, hangover: { y: 434 }, nad: { tint: 'url(#mint)' },
+  'recharge-1': { pic: 'recharge', size: 78 }, 'recharge-2': { pic: 'recharge', size: 49 },
 };
-const SHORT = { 'Anti-nausea medication': 'Anti-nausea', 'Acetylcysteine (NAC)': 'Acetylcysteine' };
+const SHORT = { 'Anti-nausea medication': 'Anti-nausea', 'Acetylcysteine (NAC)': 'Acetylcysteine', 'Niagen (nicotinamide riboside)': 'Nicotinamide riboside', 'Niagen (nicotinamide riboside), higher dose': 'Nicotinamide riboside, higher dose' };
 const Label = ({ d, dark }) => {
   const l = LABELS[d.id], top = l.size ? 345 : l.y, first = l.size ? (l.size > 70 ? 465 : 450) : l.y + 17, id = dark ? 'labd' : 'lab';
   const c = dark ? ['#1f1f1d', '#131212', '#0f0e0e', '#131313'] : ['#31302e', '#1c1c1c', '#141414', '#1a1a1a'];
@@ -211,7 +213,7 @@ const Label = ({ d, dark }) => {
 };
 const Mint = () => <filter id="mint" colorInterpolationFilters="sRGB"><feColorMatrix values=".64 0 .36 0 0 .75 .2 .05 0 0 .78 0 .22 0 0 0 0 0 1 0" /></filter>;
 const Bag = ({ d }) => {
-  const l = LABELS[dripKey(d)], src = '/iv/' + (l.pic || dripKey(d)) + '.jpg';
+  const l = LABELS[d.id] || LABELS[dripKey(d)], src = '/iv/' + (l.pic || dripKey(d)) + '.jpg';
   return <svg viewBox="0 0 750 1000" role="img" aria-label={d.name + ' IV bag'}>
     <image href={src} width="750" height="1000" />
     {l.tint && <>
@@ -234,7 +236,7 @@ const Hero = () => <svg className="heropic" viewBox="0 0 1600 760" role="img" ar
   <g clipPath="url(#heronad)"><image href="/iv/hero.jpg" width="1600" height="760" style={{ filter: 'url(#mint)' }} /></g>
   {HERO.map(([id, x, y, k]) => <g key={id} transform={`translate(${x - 235 * k} ${y - 345 * k}) scale(${k})`}><Label d={DRIPS.find((d) => d.id === id)} dark /></g>)}
 </svg>;
-const Pic = ({ d }) => LABELS[dripKey(d)] ? <span className="pic"><Bag d={d} /></span> : <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
+const Pic = ({ d }) => LABELS[d.id] || LABELS[dripKey(d)] ? <span className="pic"><Bag d={d} /></span> : <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
 
 export default function IVTherapy() {
   const [group, setGroup] = useState('All');
@@ -366,7 +368,7 @@ export default function IVTherapy() {
         {[group].map((g) => <div key={g}>
           {g !== 'All' && <h3 className="gh">{g}</h3>}
           <div className="grid">
-            {DRIPS.filter((d) => (g === 'All' || d.group === g) && (!d.level || d.level === 'Starter')).map((d) => (
+            {DRIPS.filter((d) => (g === 'All' || d.group === g) && DRIPS.find((x) => dripKey(x) === dripKey(d)) === d).map((d) => (
               <button key={d.id} id={dripKey(d)} className="card" onClick={() => setOpen(d)}>
                 <Pic d={d} />
                 <span className="t"><b>{d.name}</b><span className="p">{d.level || d.consult ? 'from ' : ''}{money(d.price)}</span></span>
@@ -398,7 +400,7 @@ export default function IVTherapy() {
           <button className="x" aria-label="Close" onClick={() => dlg.current.close()}>×</button>
           <Pic d={open} />
           <h3 id="dt">{open.name}</h3><em>{open.aka}</em><div className="p">{open.consult ? 'from ' : ''}{money(open.price)}</div>
-          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{ABOUT[open.photo || open.id]}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
+          {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level && d.photo === open.photo).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{ABOUT[open.photo || open.id]}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
           <p className="pairs"><b>Pairs well with</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => <a key={x.id} href={'/IV/shots#' + x.id}>{x.name}<span>{IN_DRIP.includes(x.name) ? 'add-in' : 'shot'}, {money(SHOTS[x.name])}</span></a>)}</p>
