@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   const b = req.body && typeof req.body === 'object' ? req.body : {};
   const s = (k, n) => String(b[k] == null ? '' : b[k]).trim().slice(0, n);
   if (s('website', 100)) return res.status(200).json({ ok: true }); // hidden field: only bots fill it in
-  const msg = { name: s('name', 100), email: s('email', 200), phone: s('phone', 40), message: s('message', 3000), texts: b.texts === true, wording: b.texts === true ? s('wording', 1000) : '' };
+  const msg = { name: s('name', 100), email: s('email', 200), phone: s('phone', 40), message: s('message', 3000), texts: b.texts === true, wording: b.texts === true ? s('wording', 1000) : '', offers: b.offers === true, offersWording: b.offers === true ? s('offersWording', 1000) : '' };
   if (!msg.name || !/^\S+@\S+\.\S+$/.test(msg.email) || msg.phone.replace(/\D/g, '').length < 10) return res.status(400).json({ ok: false });
   try {
     const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });

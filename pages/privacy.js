@@ -23,7 +23,7 @@ export default function Privacy() {
       </ul>
 
       <h2 id="sms">3. Text messaging (SMS)</h2>
-      <p>If you check the text message box on our website contact form, or check the box and sign our text message sign-up form at the salon, Body Tan may text you appointment reminders, replies to your questions, service updates and promotional offers. Checking the box is optional and is not a condition of buying anything.</p>
+      <p>You can sign up for texts on our website contact form or on our text message sign-up form at the salon. Service texts (such as appointment reminders, package notices, service updates and replies to your questions) and promotional offers each have their own checkbox. We send only the kind you check. Both boxes are optional and are not a condition of buying anything.</p>
       <ul>
         <li>Message frequency varies. Message and data rates may apply.</li>
         <li>Reply <strong>STOP</strong> at any time to opt out. Reply <strong>HELP</strong> for help, or call 718-375-2167.</li>

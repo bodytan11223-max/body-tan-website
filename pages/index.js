@@ -30,7 +30,7 @@ export default function Home() {
       const r = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: f.get('name'), email: f.get('email'), phone: f.get('phone'), message: f.get('message'), website: f.get('website'), texts: f.get('smsConsent') === 'yes', wording: document.getElementById('smsWording').textContent.trim() }),
+        body: JSON.stringify({ name: f.get('name'), email: f.get('email'), phone: f.get('phone'), message: f.get('message'), website: f.get('website'), texts: f.get('smsConsent') === 'yes', wording: document.getElementById('smsWording').textContent.trim(), offers: f.get('smsMarketing') === 'yes', offersWording: document.getElementById('smsMarketingWording').textContent.trim() }),
       });
       if (!r.ok) throw new Error();
       form.reset();
@@ -264,11 +264,17 @@ export default function Home() {
               <input key={name} type={type} name={name} placeholder={placeholder} required style={{ background: 'transparent', border: 'none', borderBottom: '1px solid rgba(201,147,90,0.3)', padding: '0.9rem 0', color: '#1a1a1a', fontSize: '0.92rem', width: '100%', fontFamily: 'inherit', fontWeight: 300, transition: 'border-color 0.3s' }} />
             ))}
             <textarea name="message" placeholder="Your Message" rows={4} style={{ background: 'transparent', border: 'none', borderBottom: '1px solid rgba(201,147,90,0.3)', padding: '0.9rem 0', color: '#1a1a1a', fontSize: '0.92rem', width: '100%', fontFamily: 'inherit', fontWeight: 300, resize: 'none' }} />
-            {/* SMS consent: must stay optional and unchecked by default (10DLC carrier rule) */}
+            {/* SMS consent: two separate boxes, service and marketing. Both must stay optional and unchecked by default (10DLC carrier rule) */}
             <label htmlFor="smsConsent" style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', textAlign: 'left', fontSize: '0.88rem', lineHeight: 1.7, color: '#444', cursor: 'pointer' }}>
               <input id="smsConsent" type="checkbox" name="smsConsent" value="yes" style={{ width: '20px', height: '20px', flex: 'none', marginTop: '2px', accentColor: '#A67840' }} />
               <span id="smsWording">
-                (Optional) By checking this box and clicking Send Message, I agree to receive text messages from Body Tan And Wellness Center at the number provided, including appointment reminders, replies to my questions, service updates and promotional offers. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.
+                (Optional) Service texts: By checking this box and clicking Send Message, I agree to receive text messages from Body Tan And Wellness Center at the number provided about my visits and account, such as appointment reminders, package notices, service updates and replies to my questions. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.
+              </span>
+            </label>
+            <label htmlFor="smsMarketing" style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', textAlign: 'left', fontSize: '0.88rem', lineHeight: 1.7, color: '#444', cursor: 'pointer' }}>
+              <input id="smsMarketing" type="checkbox" name="smsMarketing" value="yes" style={{ width: '20px', height: '20px', flex: 'none', marginTop: '2px', accentColor: '#A67840' }} />
+              <span id="smsMarketingWording">
+                (Optional) Offers: By checking this box and clicking Send Message, I agree to receive promotional and marketing text messages from Body Tan And Wellness Center at the number provided, such as special offers and discounts. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.
               </span>
             </label>
             <button type="submit" className="btn-gold" style={{ background: 'linear-gradient(135deg, #C9935A, #A67840)', color: '#fff', padding: '1.1rem', fontSize: '0.72rem', letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, border: 'none', cursor: 'pointer', width: '100%' }} disabled={sent === 'sending'}>{sent === 'sending' ? 'Sending...' : 'Send Message'}</button>
