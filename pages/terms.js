@@ -10,7 +10,7 @@ export default function Terms() {
       <ul>
         <li><strong>Program name:</strong> Body Tan And Wellness Center text messages.</li>
         <li><strong>What you will get:</strong> appointment reminders, replies to your questions, service updates and promotional offers.</li>
-        <li><strong>How to sign up:</strong> enter your phone number and check the text message box on our website contact form. The box is optional, and agreeing to texts is not a condition of buying anything.</li>
+        <li><strong>How to sign up:</strong> there are two ways. Online, enter your phone number and check the text message box on our <a href="/#contact">website contact form</a>. In person, fill in, check and sign our <a href="/text-sign-up-form.pdf">text message sign-up form</a> at the salon. Either way, the box is optional, and agreeing to texts is not a condition of buying anything.</li>
         <li><strong>Frequency:</strong> message frequency varies.</li>
         <li><strong>Cost:</strong> message and data rates may apply, depending on your mobile plan.</li>
         <li><strong>To stop:</strong> reply <strong>STOP</strong> to any message. You may get one last text confirming you are opted out.</li>

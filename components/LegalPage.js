@@ -32,7 +32,7 @@ export default function LegalPage({ title, description, children }) {
       </nav>
       <main>
         <h1>{title}</h1>
-        <p>Last updated: December 24, 2026</p>
+        <p>Last updated: December 26, 2026</p>
         {children}
       </main>
       <footer>

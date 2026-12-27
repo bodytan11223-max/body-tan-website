@@ -23,11 +23,12 @@ export default function Privacy() {
       </ul>
 
       <h2 id="sms">3. Text messaging (SMS)</h2>
-      <p>If you check the text message box on our contact form, Body Tan may text you appointment reminders, replies to your questions, service updates and promotional offers. Checking the box is optional and is not a condition of buying anything.</p>
+      <p>If you check the text message box on our website contact form, or check the box and sign our text message sign-up form at the salon, Body Tan may text you appointment reminders, replies to your questions, service updates and promotional offers. Checking the box is optional and is not a condition of buying anything.</p>
       <ul>
         <li>Message frequency varies. Message and data rates may apply.</li>
         <li>Reply <strong>STOP</strong> at any time to opt out. Reply <strong>HELP</strong> for help, or call 718-375-2167.</li>
       </ul>
+      <p><strong>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</strong></p>
       <p><strong>No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging opt-in data and consent will not be shared with any third parties</strong>, except the service providers that deliver our text messages for us.</p>
 
       <h2>4. How we share information</h2>
