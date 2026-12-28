@@ -24,7 +24,9 @@ export default function Shots() {
         <meta name="description" content="Vitamin shots at the Body Tan drip lounge on Avenue U in Brooklyn. Add one to any IV. Services provided by Abramov Wellness Family Health." />
         {HIDDEN && <meta name="robots" content="noindex, nofollow" />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+        <link rel="icon" type="image/png" href="/favicon-sun.png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/apple-sun.png" />
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </Head>
 

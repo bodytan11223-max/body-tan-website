@@ -100,7 +100,9 @@ export default function Home() {
         <meta name="description" content="Premium tanning beds, spray tanning, massage chair, and wellness services in Brooklyn, NY since 1989." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style dangerouslySetInnerHTML={{ __html: globalStyles }} />
-          <link rel="icon" type="image/png" href="/favicon.png" />
+          <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+          <link rel="icon" type="image/png" href="/favicon-sun.png" sizes="192x192" />
+          <link rel="apple-touch-icon" href="/apple-sun.png" />
       </Head>
 
       {/* Mobile menu overlay */}
