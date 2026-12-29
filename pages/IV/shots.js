@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 // Names, prices, wording and pairings all live at the top of pages/IV.js.
-import { css, DRIPS, SHOTS, SHOT_INFO, PAIRS, B12_SHOT, HIDDEN, HOME, PHONE, money, dripKey, setHash } from '../IV.js';
+import { css, DRIPS, SHOTS, SHOT_INFO, PAIRS, B12_SHOT, HOME, PHONE, money, dripKey, setHash } from '../IV.js';
 
 const pairsFor = (id) => DRIPS.filter((d, i) => (PAIRS[dripKey(d)] || []).includes(id) && DRIPS.findIndex((x) => dripKey(x) === dripKey(d)) === i);
 const Pic = ({ s }) => <span className="pic"><img src={'/iv/shots/' + s.id + '.jpg'} alt={s.name + ' syringe'} loading="lazy" width="750" height="1000" /></span>;
@@ -22,7 +22,6 @@ export default function Shots() {
       <Head>
         <title>Vitamin Shots | Body Tan and Wellness, Brooklyn</title>
         <meta name="description" content="Vitamin shots at the Body Tan drip lounge on Avenue U in Brooklyn. Add one to any IV. Services provided by Abramov Wellness Family Health." />
-        {HIDDEN && <meta name="robots" content="noindex, nofollow" />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
         <link rel="icon" type="image/png" href="/sun-16.png" sizes="16x16" />
@@ -32,7 +31,6 @@ export default function Shots() {
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </Head>
 
-      {HIDDEN && <div className="pv wrap">Preview. Online booking isn’t on yet. To book, call {PHONE}.</div>}
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">

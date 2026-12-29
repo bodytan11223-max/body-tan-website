@@ -54,6 +54,12 @@ export default function Home() {
     .service-card { transition: transform 0.4s ease, border-color 0.4s ease; }
     .service-card:hover { transform: translateY(-6px); border-color: rgba(201,147,90,0.4) !important; }
     .nav-link:hover { color: #C9935A !important; opacity: 1 !important; }
+    .nav-drop { position: relative; }
+    .nav-sub { position: absolute; top: 100%; left: -1.4rem; padding-top: 1rem; visibility: hidden; opacity: 0; transition: opacity 0.2s; }
+    .nav-drop:hover .nav-sub, .nav-drop:focus-within .nav-sub { visibility: visible; opacity: 1; }
+    .nav-sub > div { background: #fff; border: 1px solid rgba(201,147,90,0.25); box-shadow: 0 10px 30px rgba(60,35,15,0.1); padding: 0.6rem 0; }
+    .nav-sub a { display: block; padding: 0.7rem 1.4rem; white-space: nowrap; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: #1a1a1a; }
+    .nav-sub a:hover { color: #C9935A; background: #F8F3EE; }
     input:focus, textarea:focus { outline: none; border-bottom-color: #C9935A !important; border-bottom-width: 2px !important; }
     .mobile-menu-overlay { display: none; }
     .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
@@ -97,7 +103,7 @@ export default function Home() {
     <>
       <Head>
         <title>Body Tan — Premium Tanning and Wellness in Brooklyn</title>
-        <meta name="description" content="Premium tanning beds, spray tanning, massage chair, and wellness services in Brooklyn, NY since 1989." />
+        <meta name="description" content="Premium tanning beds, spray tanning, massage chair, IV drips and wellness services in Brooklyn, NY since 1989." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style dangerouslySetInnerHTML={{ __html: globalStyles }} />
           <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
@@ -110,9 +116,12 @@ export default function Home() {
       {/* Mobile menu overlay */}
       <div className={`mobile-menu-overlay${menuOpen ? ' open' : ''}`}>
         {['services', 'about', 'booking', 'contact'].map(id => (
-          <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); handleNavClick(id); }}>
-            {id.charAt(0).toUpperCase() + id.slice(1)}
-          </a>
+          <React.Fragment key={id}>
+            <a href={`#${id}`} onClick={(e) => { e.preventDefault(); handleNavClick(id); }}>
+              {id.charAt(0).toUpperCase() + id.slice(1)}
+            </a>
+            {id === 'services' && <a href="/IV">IV Drips</a>}
+          </React.Fragment>
         ))}
         <a href="#booking" className="mobile-menu-book" onClick={(e) => { e.preventDefault(); handleNavClick('booking'); }}>
           Book Now
@@ -134,9 +143,12 @@ export default function Home() {
 
         {/* Desktop nav */}
         <div className="desktop-nav">
-          {['Services', 'About', 'Booking', 'Contact'].map(item => (
-            <a key={item} href={`#${item.toLowerCase()}`} className="nav-link" style={{ color: '#1a1a1a', fontSize: '0.72rem', letterSpacing: '0.22em', textTransform: 'uppercase', opacity: 0.8, fontWeight: 400 }}>{item}</a>
-          ))}
+          {['Services', 'About', 'Booking', 'Contact'].map(item => {
+            const link = <a key={item} href={`#${item.toLowerCase()}`} className="nav-link" style={{ color: '#1a1a1a', fontSize: '0.72rem', letterSpacing: '0.22em', textTransform: 'uppercase', opacity: 0.8, fontWeight: 400 }}>{item}</a>;
+            return item !== 'Services' ? link : <div key={item} className="nav-drop">{link}<div className="nav-sub"><div>
+              <a href="#services">Tanning Beds</a><a href="#services">Massage Chair</a><a href="#services">Spray Tanning</a><a href="/IV">IV Drips</a>
+            </div></div></div>;
+          })}
           <a href="#booking" className="btn-gold" style={{ background: 'linear-gradient(135deg, #C9935A, #A67840)', color: '#fff', padding: '0.75rem 1.6rem', fontSize: '0.72rem', letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 700, display: 'inline-block' }}>Book Now</a>
         </div>
 
@@ -188,18 +200,17 @@ export default function Home() {
         <div style={{ width: '60px', height: '1px', background: 'linear-gradient(90deg, transparent, #C9935A, transparent)', margin: '0 auto 1.2rem' }}></div>
         <p style={{ fontSize: '0.63rem', letterSpacing: '0.38em', textTransform: 'uppercase', color: '#C9935A', marginBottom: '0.7rem' }}>What We Offer</p>
         <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#1a1a1a', marginBottom: '4rem', letterSpacing: '0.04em', fontWeight: 400 }}>Our Services</h2>
-        <div className="services-grid" style={{ display: 'grid', gridTemplateColumns: process.env.NEXT_PUBLIC_IV_PUBLIC === 'true' ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: '2rem', maxWidth: '1000px', margin: '0 auto' }}>
+        <div className="services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '2rem', maxWidth: '1000px', margin: '0 auto' }}>
           {[
             { emoji: '\u2600\uFE0F', title: 'Premium Tanning Beds', desc: '14 state-of-the-art beds for the perfect golden glow. Custom sessions tailored for all skin types.' },
             { emoji: '💆', title: 'Massage Chair', desc: 'Unwind in our premium massage chair. A relaxing, rejuvenating experience after every tanning session.' },
             { emoji: '✨', title: 'Spray Tanning', desc: 'Flawless, streak-free spray tans for a natural golden glow without the UV. Quick, customizable results.' },
-            // Shows once the IV page is public
-            ...(process.env.NEXT_PUBLIC_IV_PUBLIC === 'true' ? [{ emoji: '💧', title: 'IV Drips', desc: 'Hydration, vitamins and NAD+ in our drip lounge. Pick your drip and book a time online.', href: '/IV' }] : [])
+            { emoji: '💧', title: 'IV Drips', desc: 'Hydration, vitamins and NAD+ in our drip lounge. IV services provided by Abramov Wellness Family Health.', href: '/IV' }
           ].map(({ emoji, title, desc, href }) => (
             <div key={title} className="service-card" style={{ background: '#F8F3EE', padding: '3rem 2rem', border: '1px solid rgba(201,147,90,0.15)', textAlign: 'center' }}>
               <div style={{ fontSize: '2rem', marginBottom: '0.8rem' }}>{emoji}</div><h3 style={{ fontSize: '1.5rem', color: '#C9935A', marginBottom: '1rem', letterSpacing: '0.04em', fontWeight: 400 }}>{title}</h3>
               <p style={{ color: '#666', fontSize: '0.88rem', lineHeight: 1.9 }}>{desc}</p>
-              {href && <a href={href} style={{ display: 'inline-block', marginTop: '1rem', color: '#865728', textDecoration: 'underline', fontSize: '0.88rem' }}>See the menu and book</a>}
+              {href && <a href={href} style={{ display: 'inline-block', marginTop: '1rem', color: '#865728', textDecoration: 'underline', fontSize: '0.88rem' }}>See the IV menu</a>}
             </div>
           ))}
         </div>

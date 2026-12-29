@@ -116,11 +116,10 @@ const HEALTH = [
 const MONTHS_AHEAD = 3;
 // Turn on only once sendBooking really delivers requests to the salon.
 const BOOKING_LIVE = false;
-// IV booking through the portal. Open times come only from hours the nurses saved there; no saved hours, no times.
-const LIVE = process.env.NEXT_PUBLIC_IV_BOOKING === 'true';
 const HOME_FEE = 100; // added for a home visit
-// Unlisted preview: hides the page from search engines and shows the notice bar. NEXT_PUBLIC_IV_PUBLIC=true launches it.
-export const HIDDEN = process.env.NEXT_PUBLIC_IV_PUBLIC !== 'true';
+// /IV is public: the menu, with booking by phone. /IV/test is the unlisted copy with online booking, for made-up clients only.
+// To open online booking to everyone, set NEXT_PUBLIC_IV_PUBLIC=true (the terms page and home page wording follow it).
+const ONLINE = process.env.NEXT_PUBLIC_IV_PUBLIC === 'true';
 async function sendBooking() { /* connect the booking system here */ }
 // ------------------------------------------------
 
@@ -294,7 +293,10 @@ const DripPicker = ({ list, chosen, plan, shots, setShots, onPick, onOpen, onTal
     {swap && <button type="button" className="txt" onClick={() => { setSwap(false); setFind(''); }}>Keep {picked && picked.name}</button>}</div>;
 };
 
-export default function IVTherapy() {
+export default function IVTherapy({ test = false }) {
+  // Open times come only from hours the nurses saved in the portal; no saved hours, no times.
+  const LIVE = (test || ONLINE) && process.env.NEXT_PUBLIC_IV_BOOKING === 'true';
+  const PHONED = !test && !LIVE; // public, booked by phone
   const [group, setGroup] = useState('All');
   const [planId, setPlanId] = useState(null);
   const [open, setOpen] = useState(null);
@@ -330,7 +332,7 @@ export default function IVTherapy() {
   }, []);
   // Ingredient lists the owner published in the portal replace the ones written above.
   const [, redraw] = useState(0);
-  useEffect(() => { if (LIVE) fetch('/api/iv?menu=1').then((r) => r.ok ? r.json() : null).then((j) => { if (!j || !j.has) return; DRIPS.forEach((d) => { if (Array.isArray(j.has[d.id])) d.has = j.has[d.id]; }); redraw((n) => n + 1); }).catch(() => {}); }, []);
+  useEffect(() => { if (LIVE || PHONED) fetch('/api/iv?menu=1').then((r) => r.ok ? r.json() : null).then((j) => { if (!j || !j.has) return; DRIPS.forEach((d) => { if (Array.isArray(j.has[d.id])) d.has = j.has[d.id]; }); redraw((n) => n + 1); }).catch(() => {}); }, []);
   useEffect(() => { if (open) setHash(dripKey(open)); }, [open]);
   useEffect(() => { if (open && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [open]);
 
@@ -436,7 +438,7 @@ export default function IVTherapy() {
       <Head>
         <title>IV Therapy | Body Tan and Wellness, Brooklyn</title>
         <meta name="description" content="IV drips, NAD+ and bonus vitamin shots at the Body Tan drip lounge on Avenue U in Brooklyn. IV services provided by Abramov Wellness Family Health." />
-        {HIDDEN && <meta name="robots" content="noindex, nofollow" />}
+        {test && <meta name="robots" content="noindex, nofollow" />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
         <link rel="icon" type="image/png" href="/sun-16.png" sizes="16x16" />
@@ -446,7 +448,7 @@ export default function IVTherapy() {
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </Head>
 
-      {HIDDEN && <div className="pv wrap">{LIVE ? 'Test version. Please use made-up details only.' : <>Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</>}</div>}
+      {test && <div className="pv wrap">{LIVE ? 'Test version. Please use made-up details only.' : <>Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</>}</div>}
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
@@ -459,7 +461,7 @@ export default function IVTherapy() {
         <p className="eye">IV Therapy</p>
         <h1>Your Glow,<em>From the Inside</em></h1>
         <p>IV therapy is now available at Body Tan.</p>
-        <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">Pick a time</a></div>
+        <div className="row"><a className="gold" href="#menu">See the menu</a><a className="line" href="#book">{PHONED ? 'How to book' : 'Pick a time'}</a></div>
       </div>
         <Hero />
         <p className="by">IV services provided by Abramov Wellness Family Health.</p>
@@ -482,7 +484,7 @@ export default function IVTherapy() {
               </button>
             ))}
             {['All', 'Everyday'].includes(g) && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><small>Any of our shots can be added to an IV.</small><a className="gold" href="/IV/shots">See all shots</a></div>}
-            {['All', 'Specialty'].includes(g) && <div className="card ask"><b>Not sure which one?</b><small>Schedule a call with our medical provider and find the right drip for you.</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small><button className="gold" onClick={bookTalk}>Schedule a call</button></div>}
+            {['All', 'Specialty'].includes(g) && <div className="card ask"><b>Not sure which one?</b><small>{PHONED ? 'Talk to our medical provider by phone and find the right drip for you.' : 'Schedule a call with our medical provider and find the right drip for you.'}</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small>{PHONED ? <a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : <button className="gold" onClick={bookTalk}>Schedule a call</button>}</div>}
           </div>
         </div>)}
       </div></section>
@@ -495,7 +497,7 @@ export default function IVTherapy() {
           {PLANS.map((p) => <div key={p.id} className={'plan' + (p.top ? ' top' : '')}>
             <h3>{p.name}</h3><div className="big">{money(p.price)}<small> a month</small></div>
             <ul>{p.list.map((x) => <li key={x}>{x}</li>)}</ul><p className="sv">{p.save}</p>
-            <button className={p.top ? 'gold' : 'line'} onClick={() => choosePlan(p)}>Choose {p.name}</button>
+            {PHONED ? <a className={p.top ? 'gold' : 'line'} href="tel:7183752167">Call to join</a> : <button className={p.top ? 'gold' : 'line'} onClick={() => choosePlan(p)}>Choose {p.name}</button>}
           </div>)}
         </div>
         <p className="perks">Every plan: {PLAN_PERKS.map((x) => <span key={x}>{x}</span>)}</p>
@@ -509,15 +511,19 @@ export default function IVTherapy() {
           {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level && d.photo === open.photo).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{ABOUT[open.photo || open.id]}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
-          {!open.consult && <div className="pairs"><b>Pairs well with. Tap to add it to your visit.</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => <AddOn key={x.id} x={x} d={open} shots={shots} setShots={setShots} line />)}</div>}
-          {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}{shots.length > 0 && ` with ${shots.length} add-on${shots.length > 1 ? 's' : ''}`}</button>}
+          {!open.consult && <div className="pairs"><b>{PHONED ? 'Pairs well with' : 'Pairs well with. Tap to add it to your visit.'}</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => PHONED ? <a key={x.id} href={'/IV/shots#' + x.id}>{x.name}<span>{money(SHOTS[x.name])}</span></a> : <AddOn key={x.id} x={x} d={open} shots={shots} setShots={setShots} line />)}</div>}
+          {PHONED ? <a className="gold" href="tel:7183752167"><span>Call to book, <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}{shots.length > 0 && ` with ${shots.length} add-on${shots.length > 1 ? 's' : ''}`}</button>}
         </>}
       </dialog>
 
       <section id="book" className="book wrap"><div className="in">
         <p className="eye">Booking</p>
-        <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? (shots.length ? 'Review your visit' : 'Add a bonus shot?') : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
-        <div className="box">
+        <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{PHONED || step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? (shots.length ? 'Review your visit' : 'Add a bonus shot?') : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
+        {PHONED ? <div className="box" style={{ textAlign: 'center' }}>
+          <p style={{ fontSize: 18, marginBottom: 20 }}>Call us and we’ll set up your visit.</p>
+          <a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a>
+          <p style={{ marginTop: 20 }}>Mon–Thu 10am–8pm, Fri–Sun 10am–9pm<br />721 Avenue U, Brooklyn</p>
+        </div> : <div className="box">
           {err && <p className="note" role="alert">{err}</p>}
           {step === 'pick' && <form className="cols" onSubmit={submit}>
             <div>
@@ -602,7 +608,7 @@ export default function IVTherapy() {
             <div className="row">{other && <button className="gold" onClick={addOther}>{other === 'spray' ? 'Add a spray tan' : 'Add an IV drip'}</button>}
             <button className="line" onClick={() => { setVisit([]); setPlanId(null); setPack(false); setShots([]); setHealth({}); setFormDone(false); setAddr({}); setPlace('salon'); setTexts(false); setFresh(fresh + 1); setDate(null); setHour(null); setDrip(''); next('pick'); }}>Start over</button></div>
           </>}
-        </div>
+        </div>}
       </div></section>
 
       <section id="info" className="info wrap"><div className="in">
@@ -611,7 +617,7 @@ export default function IVTherapy() {
         <div className="cols">
           <div>
             <details open><summary>Who gives the drip?</summary><p>IV services at the Body Tan drip lounge are provided by Abramov Wellness Family Health, a separate medical practice.</p></details>
-            <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, paid when you book, and the full $100 comes off your IV. Plan members sign in and book it free.</p></details>
+            <details><summary>What if I don’t know which drip to get?</summary><p>{PHONED ? 'Call us and we’ll set up a phone consultation with our medical provider. It’s $100, paid when you book, and the full $100 comes off your IV. It’s free for plan members.' : 'Schedule a call with our medical provider. The consultation is $100, paid when you book, and the full $100 comes off your IV. Plan members sign in and book it free.'}</p></details>
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is an IV drip?</summary><p>Most drips take about 30 to 60 minutes. NAD+ runs from about an hour and a half to four hours, depending on the dose. Iron takes 30 to 60 minutes, plus at least 30 minutes of monitoring.</p></details>
             <details><summary>How does membership work?</summary><p>You’re billed monthly for your plan. Unused drips roll over for one month, there’s no minimum, and you can cancel any time. The clinician still has to approve each drip.</p></details>
