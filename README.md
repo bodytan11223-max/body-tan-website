@@ -62,3 +62,6 @@ npm run dev
 
 For questions about Vercel deployment: https://vercel.com/docs
 For Next.js questions: https://nextjs.org/docs
+
+## IV booking (test, off by default)
+The IV page reads open times from the portal and books into it. Set `NEXT_PUBLIC_IV_BOOKING=true`, `PORTAL_URL` and `IV_SITE_KEY` (same value as in the portal). There are no default IV hours: a day opens only when an approved nurse saves hours for it. `NEXT_PUBLIC_IV_PUBLIC=true` is the launch switch: it lists the page and adds the IV card to the home page. Without these the site is unchanged.

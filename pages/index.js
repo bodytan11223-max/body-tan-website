@@ -188,15 +188,18 @@ export default function Home() {
         <div style={{ width: '60px', height: '1px', background: 'linear-gradient(90deg, transparent, #C9935A, transparent)', margin: '0 auto 1.2rem' }}></div>
         <p style={{ fontSize: '0.63rem', letterSpacing: '0.38em', textTransform: 'uppercase', color: '#C9935A', marginBottom: '0.7rem' }}>What We Offer</p>
         <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#1a1a1a', marginBottom: '4rem', letterSpacing: '0.04em', fontWeight: 400 }}>Our Services</h2>
-        <div className="services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', maxWidth: '1000px', margin: '0 auto' }}>
+        <div className="services-grid" style={{ display: 'grid', gridTemplateColumns: process.env.NEXT_PUBLIC_IV_PUBLIC === 'true' ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: '2rem', maxWidth: '1000px', margin: '0 auto' }}>
           {[
             { emoji: '\u2600\uFE0F', title: 'Premium Tanning Beds', desc: '14 state-of-the-art beds for the perfect golden glow. Custom sessions tailored for all skin types.' },
             { emoji: '💆', title: 'Massage Chair', desc: 'Unwind in our premium massage chair. A relaxing, rejuvenating experience after every tanning session.' },
-            { emoji: '✨', title: 'Spray Tanning', desc: 'Flawless, streak-free spray tans for a natural golden glow without the UV. Quick, customizable results.' }
-          ].map(({ emoji, title, desc }) => (
+            { emoji: '✨', title: 'Spray Tanning', desc: 'Flawless, streak-free spray tans for a natural golden glow without the UV. Quick, customizable results.' },
+            // Shows once the IV page is public
+            ...(process.env.NEXT_PUBLIC_IV_PUBLIC === 'true' ? [{ emoji: '💧', title: 'IV Drips', desc: 'Hydration, vitamins and NAD+ in our drip lounge. Pick your drip and book a time online.', href: '/IV' }] : [])
+          ].map(({ emoji, title, desc, href }) => (
             <div key={title} className="service-card" style={{ background: '#F8F3EE', padding: '3rem 2rem', border: '1px solid rgba(201,147,90,0.15)', textAlign: 'center' }}>
               <div style={{ fontSize: '2rem', marginBottom: '0.8rem' }}>{emoji}</div><h3 style={{ fontSize: '1.5rem', color: '#C9935A', marginBottom: '1rem', letterSpacing: '0.04em', fontWeight: 400 }}>{title}</h3>
               <p style={{ color: '#666', fontSize: '0.88rem', lineHeight: 1.9 }}>{desc}</p>
+              {href && <a href={href} style={{ display: 'inline-block', marginTop: '1rem', color: '#865728', textDecoration: 'underline', fontSize: '0.88rem' }}>See the menu and book</a>}
             </div>
           ))}
         </div>

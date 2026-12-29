@@ -115,8 +115,11 @@ const HEALTH = [
 const MONTHS_AHEAD = 3;
 // Turn on only once sendBooking really delivers requests to the salon.
 const BOOKING_LIVE = false;
-// Unlisted preview: hides the page from search engines and shows the notice bar. Set to false at launch.
-export const HIDDEN = true;
+// IV booking through the portal. Open times come only from hours the nurses saved there; no saved hours, no times.
+const LIVE = process.env.NEXT_PUBLIC_IV_BOOKING === 'true';
+const HOME_FEE = 100; // added for a home visit
+// Unlisted preview: hides the page from search engines and shows the notice bar. NEXT_PUBLIC_IV_PUBLIC=true launches it.
+export const HIDDEN = process.env.NEXT_PUBLIC_IV_PUBLIC !== 'true';
 async function sendBooking() { /* connect the booking system here */ }
 // ------------------------------------------------
 
@@ -255,6 +258,14 @@ export default function IVTherapy() {
   const [pack, setPack] = useState(false);
   const [health, setHealth] = useState({});
   const [formDone, setFormDone] = useState(false);
+  const [open2, setTimes] = useState({ key: '', days: {}, home: false, state: '' }); // live open times for one month
+  const [place, setPlace] = useState('salon');
+  const [addr, setAddr] = useState('');
+  const [texts, setTexts] = useState(false);
+  const [trap, setTrap] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [fresh, setFresh] = useState(0);
   const dlg = useRef(null);
   const head = useRef(null);
 
@@ -268,6 +279,19 @@ export default function IVTherapy() {
   useEffect(() => { if (open && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [open]);
 
   const chosen = DRIPS.find((d) => d.id === drip);
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const monthKey = today ? iso(new Date(today.getFullYear(), today.getMonth() + offset, 1)).slice(0, 7) : '';
+  const wanted = [monthKey, drip, place, fresh].join('|');
+  useEffect(() => {
+    if (!LIVE || !monthKey || !drip || svc !== 'iv') return;
+    let on = true;
+    setTimes((t) => ({ ...t, key: wanted, days: {}, state: 'loading' }));
+    fetch('/api/iv?' + new URLSearchParams({ month: monthKey, drip, place })).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; })
+      .then((j) => on && setTimes({ key: wanted, days: j.days, home: j.home, state: 'ok' }))
+      .catch(() => on && setTimes((t) => ({ ...t, key: wanted, days: {}, state: 'failed' })));
+    return () => { on = false; };
+  }, [wanted, svc]);
   const plan = PLANS.find((p) => p.id === planId);
   const bookable = DRIPS.filter((d) => !d.consult && (!plan || plan.covers(d)));
   const choosePlan = (p) => { setPlanId(p.id); if (!chosen || !p.covers(chosen)) { setDrip(p.id === 'nad' ? 'nad-1' : p.id === 'b12' ? 'b12' : ''); setHour(null); } pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
@@ -278,10 +302,12 @@ export default function IVTherapy() {
   // Full slots, per service. Connect the booking system here; for now it only knows this visitor's own picks.
   const lasts = (k) => (k === 'iv' && chosen && chosen.mins) || SERVICES[k].mins;
   const isFull = (k, d, m) => {
+    if (LIVE) return false; // taken times never arrive
     for (let t = m; t < m + lasts(k); t += 15) if (visit.filter((v) => v.svc === k && +v.date === +d && v.at <= t && t < v.at + v.mins).length >= SERVICES[k].spots) return true;
     return false;
   };
   const slotsFor = (d) => {
+    if (LIVE) return (svc === 'iv' && drip && open2.key === wanted && open2.days[iso(d)]) || [];
     const { hours, every } = SERVICES[svc], h = hours[d.getDay()], out = [];
     if (!h) return out;
     const now = today.getHours() * 60 + today.getMinutes() + 60;
@@ -290,9 +316,24 @@ export default function IVTherapy() {
   };
   const submit = async (e) => {
     e.preventDefault();
+    setErr('');
     if (BOOKING_LIVE) await sendBooking({ svc, drip, plan: planId, pack: svc === 'spray' && pack, date, hour, who });
     setVisit([...visit.filter((v) => v.svc !== svc), { svc, date, at: hour, mins: lasts(svc) }]);
     next(svc === 'iv' ? 'shots' : 'done');
+  };
+
+  // Last step: books it in the portal. If the time just went, back to the calendar with fresh times.
+  const finish = async () => {
+    if (!LIVE) return next(formDone ? 'done' : 'health');
+    setBusy(true); setErr('');
+    let ok = false, say = 'Couldn’t book. Check your connection and try again.';
+    try {
+      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', '), texts, website: trap }) });
+      const j = await r.json(); ok = r.ok; if (!ok) say = j.error;
+    } catch (e) { /* say stays */ }
+    setBusy(false);
+    if (ok) return next('done');
+    setErr(say); setVisit(visit.filter((v) => v.svc !== 'iv')); setHour(null); setFresh(fresh + 1); next('pick');
   };
 
   const month = today && new Date(today.getFullYear(), today.getMonth() + offset, 1);
@@ -307,11 +348,12 @@ export default function IVTherapy() {
   const spray = visit.find((v) => v.svc === 'spray');
   const sprayPrice = pack ? SERVICES.spray.pack.price : SERVICES.spray.price;
   const freeBoost = plan && !plan.noBoost && iv && shots.some((x) => SHOTS[x] === 25) ? 25 : 0;
-  const total = (iv && chosen ? (plan ? plan.price : chosen.price) : 0) - freeBoost + shots.reduce((n, s) => n + SHOTS[s], 0) + (spray ? sprayPrice : 0) + (visit.some((v) => v.svc === 'consult') && !iv && !plan ? SERVICES.consult.price : 0);
+  const away = LIVE && iv && place === 'home' ? HOME_FEE : 0;
+  const total = away + (iv && chosen ? (plan ? plan.price : chosen.price) : 0) - freeBoost + shots.reduce((n, s) => n + SHOTS[s], 0) + (spray ? sprayPrice : 0) + (visit.some((v) => v.svc === 'consult') && !iv && !plan ? SERVICES.consult.price : 0);
   const talk = visit.find((v) => v.svc === 'consult');
   const fee = SERVICES.consult.price;
   const bookTalk = () => { if (dlg.current.open) dlg.current.close(); pickService('consult'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'consult')); setTimeout(() => go('book'), 30); };
-  const other = !iv && !talk ? 'iv' : !spray ? 'spray' : null;
+  const other = LIVE ? null : !iv && !talk ? 'iv' : !spray ? 'spray' : null;
   const change = (k) => { const v = visit.find((x) => x.svc === k); setSvc(k); if (v) { setDate(v.date); setHour(v.at); } setVisit(visit.filter((x) => x.svc !== k)); next('pick'); };
   const addOther = () => { setSvc(other); setHour(null); next('pick'); };
   const missing = svc === 'iv' && !chosen ? 'Choose a drip' : !date ? 'Choose a day' : hour === null ? 'Choose a time' : '';
@@ -320,6 +362,7 @@ export default function IVTherapy() {
     <div className="sum">
       {iv && plan && <div><span>{plan.name} membership, first month</span><span>{money(plan.price)}</span></div>}
       {iv && <div><span>{dripName(chosen)} drip<br /><small>{longDate(iv.date)}, {clock(iv.at)}</small></span><span>{plan ? 'Included' : money(chosen.price)}</span></div>}
+      {away > 0 && <div><span>Home visit</span><span>{money(away)}</span></div>}
       {shots.map((s) => <div key={s}><span>{shotLabel(s)}</span><span>{money(SHOTS[s])}</span></div>)}
       {freeBoost > 0 && <div><span>Free monthly boost</span><span>−{money(freeBoost)}</span></div>}
       {spray && <div><span>{pack ? 'Three spray tans, first one' : 'Spray tan'}<br /><small>{longDate(spray.date)}, {clock(spray.at)}</small></span><span>{money(sprayPrice)}</span></div>}
@@ -344,7 +387,7 @@ export default function IVTherapy() {
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </Head>
 
-      {HIDDEN && <div className="pv wrap">Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</div>}
+      {HIDDEN && <div className="pv wrap">{LIVE ? 'Test version. Please use made-up details only.' : <>Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</>}</div>}
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
@@ -416,6 +459,7 @@ export default function IVTherapy() {
         <p className="eye">Booking</p>
         <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? 'Add a bonus shot?' : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
         <div className="box">
+          {err && <p className="note" role="alert">{err}</p>}
           {step === 'pick' && <form className="cols" onSubmit={submit}>
             <div>
               <div className="svc three" role="group" aria-label="Service">
@@ -435,7 +479,12 @@ export default function IVTherapy() {
                   {GROUPS.map((g) => [g, bookable.filter((d) => d.group === g)]).filter(([, l]) => l.length).map(([g, l]) => <optgroup key={g} label={g}>{l.map((d) => <option key={d.id} value={d.id}>{dripName(d)}{d.level ? '' : ' (' + d.aka + ')'}{plan ? '' : ', ' + money(d.price)}</option>)}</optgroup>)}
                 </select>
               </label>}
-              {month && <>
+              {LIVE && svc === 'iv' && open2.home && <div className="svc" role="group" aria-label="Where">
+                <button type="button" className="tab" aria-pressed={place === 'salon'} onClick={() => { setPlace('salon'); setHour(null); }}>At the drip lounge</button>
+                <button type="button" className="tab" aria-pressed={place === 'home'} onClick={() => { setPlace('home'); setHour(null); }}>Home visit, + {money(HOME_FEE)}</button>
+              </div>}
+              {LIVE && svc !== 'iv' && <p className="note">To book this one, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</p>}
+              {month && (!LIVE || svc === 'iv') && <>
                 <div className="mon">
                   <button type="button" aria-label="Previous month" disabled={offset === 0} onClick={() => setOffset(offset - 1)}>‹</button>
                   <span aria-live="polite">{month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
@@ -444,9 +493,10 @@ export default function IVTherapy() {
                 <div className="cal">
                   {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d}>{d}</span>)}
                   {cells.map((d, i) => d
-                    ? <button key={i} type="button" className="day" aria-label={longDate(d)} aria-pressed={!!date && +date === +d} disabled={d < start || !slotsFor(d).length} onClick={() => { setDate(d); setHour(null); }}>{d.getDate()}</button>
+                    ? <button key={i} type="button" className="day" aria-label={longDate(d)} aria-pressed={!!date && +date === +d} disabled={(!LIVE && d < start) || !slotsFor(d).length} onClick={() => { setDate(d); setHour(null); }}>{d.getDate()}</button>
                     : <span key={i} />)}
                 </div>
+                {LIVE && <p role="status" style={{ marginTop: 10 }}>{!drip ? 'Choose a drip to see open days.' : open2.key !== wanted || open2.state === 'loading' ? 'Checking open times…' : open2.state === 'failed' ? <>Couldn’t load open times. <button type="button" className="txt" onClick={() => setFresh(fresh + 1)}>Try again</button> or call {PHONE}.</> : !Object.keys(open2.days).length ? <>No open times this month. Try the next month or call {PHONE}.</> : 'Book at least 12 hours ahead.'}</p>}
               </>}
             </div>
             <div>
@@ -454,8 +504,12 @@ export default function IVTherapy() {
               <div className="times">{date && slotsFor(date).map((h) => <button key={h} type="button" className="time" disabled={isFull(svc, date, h)} aria-pressed={hour === h} onClick={() => setHour(h)}>{clock(h)}</button>)}</div>
               <label className="f">Your name<input id="name" autoComplete="name" required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
               <label className="f">Mobile number<input id="phone" type="tel" autoComplete="tel" required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} /></label>
+              {LIVE && svc === 'iv' && place === 'home' && <label className="f">Address for the visit<input id="address" autoComplete="street-address" required value={addr} onChange={(e) => setAddr(e.target.value)} /></label>}
+              {LIVE && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} style={{ position: 'absolute', left: '-9999px' }} />}
+              {/* Optional and unchecked by default (10DLC carrier rule), same terms as the contact form's service texts box */}
+              {LIVE && <label className="ck"><input id="texts" type="checkbox" checked={texts} onChange={(e) => setTexts(e.target.checked)} /><span>(Optional) Service texts: By checking this box and booking, I agree to receive text messages from Body Tan And Wellness Center at the number provided about my visits and account, such as appointment reminders, service updates and replies to my questions. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.</span></label>}
               <label className="ck"><input id="ok" type="checkbox" required checked={who.ok} onChange={(e) => setWho({ ...who, ok: e.target.checked })} /><span>{svc === 'iv' ? 'I’m 18 or older, and I understand a clinician reviews my health history before any drip.' : 'I’m 18 or older.'}</span></label>
-              <button className="gold" style={{ width: '100%' }} disabled={!!missing}>{missing || 'Request this time'}</button>
+              <button className="gold" style={{ width: '100%' }} disabled={!!missing || (LIVE && svc !== 'iv')}>{missing || (LIVE ? 'Continue' : 'Request this time')}</button>
             </div>
           </form>}
 
@@ -466,7 +520,8 @@ export default function IVTherapy() {
               return <button key={s} className="shot" aria-pressed={on} onClick={() => setShots(on ? shots.filter((x) => x !== s) : [...shots, s])}>{chosen.has.includes(s) ? 'Extra ' + s.replace('Vitamin', 'vitamin').replace('Biotin', 'biotin').replace('Glutathione', 'glutathione') : s}<span>{(on ? 'Added, ' : '+ ') + money(SHOTS[s])}{IN_DRIP.includes(s) && ', goes in your drip'}</span></button>;
             })}</div>
             <Summary />
-            <div className="row"><button className="gold" onClick={() => next(formDone ? 'done' : 'health')}>{shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
+            {LIVE && <p style={{ marginBottom: 12 }}>Your time isn’t booked until you tap the button below.</p>}
+            <div className="row"><button className="gold" disabled={busy} onClick={finish}>{LIVE ? (busy ? 'Booking…' : shots.length ? 'Add and book my visit' : 'No thanks, book my visit') : shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
           </>}
 
           {step === 'health' && <form onSubmit={(e) => { e.preventDefault(); setFormDone(true); next('done'); }}>
@@ -483,11 +538,11 @@ export default function IVTherapy() {
 
           {step === 'done' && <>
             <Summary />
-            <p className="note">{BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</>}</p>
-            {iv && <p style={{ marginBottom: 18 }}>{formDone ? 'Health form filled in.' : <>Health form still to do. <button className="line" onClick={() => next('health')}>Fill it in now</button></>}</p>}
+            <p className="note">{LIVE ? <>You’re booked. Need to change it? Call <a href="tel:7183752167"><u>{PHONE}</u></a>.</> : BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</>}</p>
+            {iv && <p style={{ marginBottom: 18 }}>{LIVE ? 'You’ll fill in your health form with the nurse at your visit, and our clinician reviews it before your drip.' : formDone ? 'Health form filled in.' : <>Health form still to do. <button className="line" onClick={() => next('health')}>Fill it in now</button></>}</p>}
             {talk && !iv && <p style={{ marginBottom: 18 }}>We’ll call you at that time. Your {money(fee)} comes off your IV when you book it.</p>}
             <div className="row">{other && <button className="gold" onClick={addOther}>{other === 'spray' ? 'Add a spray tan' : 'Add an IV drip'}</button>}
-            <button className="line" onClick={() => { setVisit([]); setPlanId(null); setPack(false); setShots([]); setHealth({}); setFormDone(false); setDate(null); setHour(null); setDrip(''); next('pick'); }}>Start over</button></div>
+            <button className="line" onClick={() => { setVisit([]); setPlanId(null); setPack(false); setShots([]); setHealth({}); setFormDone(false); setAddr(''); setPlace('salon'); setTexts(false); setFresh(fresh + 1); setDate(null); setHour(null); setDrip(''); next('pick'); }}>Start over</button></div>
           </>}
         </div>
       </div></section>
