@@ -335,13 +335,14 @@ export default function IVTherapy() {
   const pad = (n) => String(n).padStart(2, '0');
   const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const monthKey = today ? iso(new Date(today.getFullYear(), today.getMonth() + offset, 1)).slice(0, 7) : '';
-  const wanted = [monthKey, drip, place, fresh].join('|');
+  const talking = svc === 'consult', ask = talking ? { drip: 'consult', place: 'call' } : { drip, place };
+  const wanted = [monthKey, ask.drip, ask.place, fresh].join('|');
   useEffect(() => {
-    if (!LIVE || !monthKey || !drip || svc !== 'iv') return;
+    if (!LIVE || !monthKey || !ask.drip || svc === 'spray') return;
     let on = true;
     setTimes((t) => ({ ...t, key: wanted, days: {}, state: 'loading' }));
-    fetch('/api/iv?' + new URLSearchParams({ month: monthKey, drip, place })).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; })
-      .then((j) => on && setTimes({ key: wanted, days: j.days, home: j.home, deposit: j.deposit, state: 'ok' }))
+    fetch('/api/iv?' + new URLSearchParams({ month: monthKey, ...ask })).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; })
+      .then((j) => on && setTimes((t) => ({ key: wanted, days: j.days, home: talking ? t.home : j.home, deposit: talking ? t.deposit : j.deposit, state: 'ok' })))
       .catch(() => on && setTimes((t) => ({ ...t, key: wanted, days: {}, state: 'failed' })));
     return () => { on = false; };
   }, [wanted, svc]);
@@ -360,7 +361,7 @@ export default function IVTherapy() {
     return false;
   };
   const slotsFor = (d) => {
-    if (LIVE) return (svc === 'iv' && drip && open2.key === wanted && open2.days[iso(d)]) || [];
+    if (LIVE) return (svc !== 'spray' && ask.drip && open2.key === wanted && open2.days[iso(d)]) || [];
     const { hours, every } = SERVICES[svc], h = hours[d.getDay()], out = [];
     if (!h) return out;
     const now = today.getHours() * 60 + today.getMinutes() + 60;
@@ -370,23 +371,24 @@ export default function IVTherapy() {
   const submit = async (e) => {
     e.preventDefault();
     setErr('');
+    if (LIVE && talking) return finish({ date, at: hour });
     if (BOOKING_LIVE) await sendBooking({ svc, drip, plan: planId, pack: svc === 'spray' && pack, date, hour, who });
     setVisit([...visit.filter((v) => v.svc !== svc), { svc, date, at: hour, mins: lasts(svc) }]);
     next(svc === 'iv' ? 'shots' : 'done');
   };
 
   // Last step: books it in the portal. If the time just went, back to the calendar with fresh times.
-  const finish = async () => {
+  const finish = async (call) => {
     if (!LIVE) return next(formDone ? 'done' : 'health');
     setBusy(true); setErr('');
     let ok = false, pay = null, say = 'Couldn’t book. Check your connection and try again.';
     try {
-      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, email: who.email, place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', '), texts, website: trap }) });
+      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, email: who.email, texts, website: trap, ...(call ? { place: 'call', day: iso(call.date), start: call.at } : { place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', ') }) }) });
       const j = await r.json(); ok = r.ok; pay = j.pay; if (!ok) say = j.error;
     } catch (e) { /* say stays */ }
     setBusy(false);
     if (ok && pay) return window.location.assign(pay); // the deposit page holds the time for 30 minutes
-    if (ok) return next('done');
+    if (ok) { if (call) setVisit([{ svc: 'consult', date: call.date, at: call.at, mins: 30 }]); return next('done'); }
     setErr(say); setVisit(visit.filter((v) => v.svc !== 'iv')); setHour(null); setFresh(fresh + 1); next('pick');
   };
 
@@ -519,7 +521,7 @@ export default function IVTherapy() {
               <div className="svc three" role="group" aria-label="Service">
                 {Object.keys(SERVICES).map((k) => <button key={k} type="button" className="tab" aria-pressed={svc === k} onClick={() => pickService(k)}>{SERVICES[k].name}</button>)}
               </div>
-              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. {plan ? 'Free with your ' + plan.name + ' plan.' : money(fee) + ', credited toward your IV.'}</p>}
+              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. It takes up to 30 minutes. {plan && LIVE ? `Included in your ${plan.name} plan: pay ${money(fee)} now and it comes off your first month.` : plan ? 'Free with your ' + plan.name + ' plan.' : money(fee) + ', credited toward your IV.'}</p>}
               {svc === 'spray' && <p style={{ marginBottom: 18, fontSize: 18 }}>Full-body spray tan, applied by hand.</p>}
               {svc === 'spray' && <div className="svc" role="group" aria-label="Spray tan price">
                 <button type="button" className="tab" aria-pressed={!pack} onClick={() => setPack(false)}>One for {money(SERVICES.spray.price)}</button>
@@ -532,8 +534,8 @@ export default function IVTherapy() {
                 <button type="button" className="tab" aria-pressed={place === 'salon'} onClick={() => { setPlace('salon'); setHour(null); }}>At the drip lounge</button>
                 <button type="button" className="tab" aria-pressed={place === 'home'} onClick={() => { setPlace('home'); setHour(null); }}>Home visit, + {money(HOME_FEE)}</button>
               </div>}
-              {LIVE && svc !== 'iv' && <p className="note">To book this one, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</p>}
-              {month && (!LIVE || svc === 'iv') && <>
+              {LIVE && svc === 'spray' && <p className="note">To book this one, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</p>}
+              {month && (!LIVE || svc !== 'spray') && <>
                 <div className="mon">
                   <button type="button" aria-label="Previous month" disabled={offset === 0} onClick={() => setOffset(offset - 1)}>‹</button>
                   <span aria-live="polite">{month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
@@ -545,7 +547,7 @@ export default function IVTherapy() {
                     ? <button key={i} type="button" className="day" aria-label={longDate(d)} aria-pressed={!!date && +date === +d} disabled={(!LIVE && d < start) || !slotsFor(d).length} onClick={() => { setDate(d); setHour(null); }}>{d.getDate()}</button>
                     : <span key={i} />)}
                 </div>
-                {LIVE && <p role="status" style={{ marginTop: 10 }}>{!drip ? 'Choose a drip to see open days.' : open2.key !== wanted || open2.state === 'loading' ? 'Checking open times…' : open2.state === 'failed' ? <>Couldn’t load open times. <button type="button" className="txt" onClick={() => setFresh(fresh + 1)}>Try again</button> or call {PHONE}.</> : !Object.keys(open2.days).length ? <>No open times this month. Try the next month or call {PHONE}.</> : 'Book at least 12 hours ahead.'}</p>}
+                {LIVE && <p role="status" style={{ marginTop: 10 }}>{!ask.drip ? 'Choose a drip to see open days.' : open2.key !== wanted || open2.state === 'loading' ? 'Checking open times…' : open2.state === 'failed' ? <>Couldn’t load open times. <button type="button" className="txt" onClick={() => setFresh(fresh + 1)}>Try again</button> or call {PHONE}.</> : !Object.keys(open2.days).length ? <>No open times this month. Try the next month or call {PHONE}.</> : 'Book at least 12 hours ahead.'}</p>}
               </>}
             </div>
             <div>
@@ -559,7 +561,8 @@ export default function IVTherapy() {
               {/* Optional and unchecked by default (10DLC carrier rule), same terms as the contact form's service texts box */}
               {LIVE && <label className="ck"><input id="texts" type="checkbox" checked={texts} onChange={(e) => setTexts(e.target.checked)} /><span>(Optional) Service texts: By checking this box and booking, I agree to receive text messages from Body Tan And Wellness Center at the number provided about my visits and account, such as appointment reminders, service updates and replies to my questions. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.</span></label>}
               <label className="ck"><input id="ok" type="checkbox" required checked={who.ok} onChange={(e) => setWho({ ...who, ok: e.target.checked })} /><span>{svc === 'iv' ? 'I’m 18 or older, and I understand a clinician reviews my health history before any drip.' : 'I’m 18 or older.'}</span></label>
-              <button className="gold" style={{ width: '100%' }} disabled={!!missing || (LIVE && svc !== 'iv')}>{missing || (LIVE ? 'Continue' : 'Request this time')}</button>
+              <button className="gold" style={{ width: '100%' }} disabled={!!missing || busy || (LIVE && svc === 'spray')}>{missing || (busy ? 'Booking…' : LIVE && talking ? 'Continue to payment' : LIVE ? 'Continue' : 'Request this time')}</button>
+              {LIVE && talking && <p style={{ marginTop: 10, fontSize: 15 }}>You pay {money(fee)} on the next page to book the call. Cancel at least 12 hours ahead for a full refund. There’s no refund after that, or if you miss the call.</p>}
             </div>
           </form>}
 
@@ -571,7 +574,7 @@ export default function IVTherapy() {
             })}</div>
             <Summary />
             {LIVE && <p style={{ marginBottom: 12 }}>Your time isn’t booked until you tap the button below{open2.deposit && ', add a card and pay the $75 deposit on the next page'}.</p>}
-            <div className="row"><button className="gold" disabled={busy} onClick={finish}>{LIVE ? (busy ? 'Booking…' : shots.length ? 'Book my visit' : 'No thanks, book my visit') : shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
+            <div className="row"><button className="gold" disabled={busy} onClick={() => finish()}>{LIVE ? (busy ? 'Booking…' : shots.length ? 'Book my visit' : 'No thanks, book my visit') : shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
           </>}
 
           {step === 'health' && <form onSubmit={(e) => { e.preventDefault(); setFormDone(true); next('done'); }}>
@@ -603,11 +606,11 @@ export default function IVTherapy() {
         <div className="cols">
           <div>
             <details open><summary>Who gives the drip?</summary><p>IV services at the Body Tan drip lounge are provided by Abramov Wellness Family Health, a separate medical practice.</p></details>
-            <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, and the full $100 comes off your IV.</p></details>
+            <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, paid when you book, and the full $100 comes off your IV.</p></details>
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is an IV drip?</summary><p>Most drips take about 30 to 60 minutes. NAD+ runs from about an hour and a half to four hours, depending on the dose. Iron takes 30 to 60 minutes, plus at least 30 minutes of monitoring.</p></details>
             <details><summary>How does membership work?</summary><p>You’re billed monthly for your plan. Unused drips roll over for one month, there’s no minimum, and you can cancel any time. The clinician still has to approve each drip.</p></details>
-            <details><summary>What’s your cancellation policy?</summary><p>You can cancel an IV free within 1 hour of booking it, or at least 12 hours before your visit. Please give us 12 hours’ notice for a consultation too. An IV booking takes a $75 deposit that goes toward your visit. If you cancel later than that, miss your visit or arrive more than 10 minutes late, you lose the deposit.</p></details>
+            <details><summary>What’s your cancellation policy?</summary><p>You can cancel an IV free within 1 hour of booking it, or at least 12 hours before your visit. An IV booking takes a $75 deposit that goes toward your visit. If you cancel later than that, miss your visit or arrive more than 10 minutes late, you lose the deposit. A consultation is $100, paid when you book. Cancel it at least 12 hours ahead for a full refund. After that, or if you miss the call, there’s no refund.</p></details>
             <details><summary>Can I tan the same day?</summary><p>Ask the clinician before you tan. Some vitamins and medications can make skin more sensitive to UV.</p></details>
           </div>
           <div>
