@@ -288,7 +288,7 @@ export default function IVTherapy() {
     let on = true;
     setTimes((t) => ({ ...t, key: wanted, days: {}, state: 'loading' }));
     fetch('/api/iv?' + new URLSearchParams({ month: monthKey, drip, place })).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; })
-      .then((j) => on && setTimes({ key: wanted, days: j.days, home: j.home, state: 'ok' }))
+      .then((j) => on && setTimes({ key: wanted, days: j.days, home: j.home, deposit: j.deposit, state: 'ok' }))
       .catch(() => on && setTimes((t) => ({ ...t, key: wanted, days: {}, state: 'failed' })));
     return () => { on = false; };
   }, [wanted, svc]);
@@ -326,12 +326,13 @@ export default function IVTherapy() {
   const finish = async () => {
     if (!LIVE) return next(formDone ? 'done' : 'health');
     setBusy(true); setErr('');
-    let ok = false, say = 'Couldn’t book. Check your connection and try again.';
+    let ok = false, pay = null, say = 'Couldn’t book. Check your connection and try again.';
     try {
       const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', '), texts, website: trap }) });
-      const j = await r.json(); ok = r.ok; if (!ok) say = j.error;
+      const j = await r.json(); ok = r.ok; pay = j.pay; if (!ok) say = j.error;
     } catch (e) { /* say stays */ }
     setBusy(false);
+    if (ok && pay) return window.location.assign(pay); // the deposit page holds the time for 30 minutes
     if (ok) return next('done');
     setErr(say); setVisit(visit.filter((v) => v.svc !== 'iv')); setHour(null); setFresh(fresh + 1); next('pick');
   };
@@ -520,7 +521,7 @@ export default function IVTherapy() {
               return <button key={s} className="shot" aria-pressed={on} onClick={() => setShots(on ? shots.filter((x) => x !== s) : [...shots, s])}>{chosen.has.includes(s) ? 'Extra ' + s.replace('Vitamin', 'vitamin').replace('Biotin', 'biotin').replace('Glutathione', 'glutathione') : s}<span>{(on ? 'Added, ' : '+ ') + money(SHOTS[s])}{IN_DRIP.includes(s) && ', goes in your drip'}</span></button>;
             })}</div>
             <Summary />
-            {LIVE && <p style={{ marginBottom: 12 }}>Your time isn’t booked until you tap the button below.</p>}
+            {LIVE && <p style={{ marginBottom: 12 }}>Your time isn’t booked until you tap the button below{open2.deposit && ', add a card and pay the $75 deposit on the next page'}.</p>}
             <div className="row"><button className="gold" disabled={busy} onClick={finish}>{LIVE ? (busy ? 'Booking…' : shots.length ? 'Add and book my visit' : 'No thanks, book my visit') : shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
           </>}
 
