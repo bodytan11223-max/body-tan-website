@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   try {
     let r;
     if (req.method === 'GET') {
-      const q = new URLSearchParams({ month: s(req.query.month, 7), drip: s(req.query.drip, 30), place: s(req.query.place, 5) });
+      const q = req.query.menu ? new URLSearchParams({ menu: '1' }) : new URLSearchParams({ month: s(req.query.month, 7), drip: s(req.query.drip, 30), place: s(req.query.place, 5) });
       r = await fetch(url + '/api/iv/site?' + q, { headers: { 'x-iv-key': key }, signal: AbortSignal.timeout(10000) });
     } else {
       const b = req.body && typeof req.body === 'object' ? req.body : {};

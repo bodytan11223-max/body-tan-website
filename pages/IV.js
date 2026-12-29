@@ -328,6 +328,9 @@ export default function IVTherapy() {
     const show = () => { const k = window.location.hash.slice(1), d = DRIPS.find((x) => dripKey(x) === k); if (d) setOpen(d); };
     show(); window.addEventListener('hashchange', show); return () => window.removeEventListener('hashchange', show);
   }, []);
+  // Ingredient lists the owner published in the portal replace the ones written above.
+  const [, redraw] = useState(0);
+  useEffect(() => { if (LIVE) fetch('/api/iv?menu=1').then((r) => r.ok ? r.json() : null).then((j) => { if (!j || !j.has) return; DRIPS.forEach((d) => { if (Array.isArray(j.has[d.id])) d.has = j.has[d.id]; }); redraw((n) => n + 1); }).catch(() => {}); }, []);
   useEffect(() => { if (open) setHash(dripKey(open)); }, [open]);
   useEffect(() => { if (open && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [open]);
 
