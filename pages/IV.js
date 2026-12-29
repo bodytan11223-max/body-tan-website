@@ -1,3 +1,4 @@
+import Address from '../components/Address';
 import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 
@@ -175,7 +176,7 @@ dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bott
 .note{background:#f9efe4;padding:12px 14px;font-size:15px;margin-bottom:18px}
 .book{padding-block:88px;background:#fff}.box{background:#F8F3EE;border:1px solid rgba(201,147,90,.2);padding:clamp(20px,4vw,40px);margin-top:30px}
 .cols{display:grid;grid-template-columns:1.1fr .9fr;gap:40px}
-label.f{display:block;font-size:15px;margin-bottom:18px}label.f input,label.f select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid rgba(201,147,90,.5);background:#fff;font-size:16px;border-radius:0}
+.sug{position:relative}.sug ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% - 14px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid rgba(201,147,90,.5);box-shadow:0 8px 24px rgba(0,0,0,.12)}.sug li{padding:10px;cursor:pointer;font-size:15px}.sug li[aria-selected=true],.sug li:hover{background:#F8F3EE}.sug li span{color:#666}.sug li.osm{font-size:11px;color:#777;cursor:default;background:none;padding:4px 10px}label.f{display:block;font-size:15px;margin-bottom:18px}label.f input,label.f select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid rgba(201,147,90,.5);background:#fff;font-size:16px;border-radius:0}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal span{font-size:13px;color:#666;padding:6px 0}
 .day{height:46px;border:0;background:#fff}.day:hover:not(:disabled){background:#F1E4D6}.day:disabled{background:none;color:#a89b8e;cursor:default}.day[aria-pressed=true],.time[aria-pressed=true]{background:#A67840;color:#fff;font-weight:700}
 .mon{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:18px}.mon button{width:44px;height:44px;border:1px solid rgba(201,147,90,.4);background:#fff;font-size:20px}.mon button:disabled{opacity:.35}
@@ -260,7 +261,7 @@ export default function IVTherapy() {
   const [formDone, setFormDone] = useState(false);
   const [open2, setTimes] = useState({ key: '', days: {}, home: false, state: '' }); // live open times for one month
   const [place, setPlace] = useState('salon');
-  const [addr, setAddr] = useState('');
+  const [addr, setAddr] = useState({});
   const [texts, setTexts] = useState(false);
   const [trap, setTrap] = useState('');
   const [busy, setBusy] = useState(false);
@@ -505,7 +506,7 @@ export default function IVTherapy() {
               <div className="times">{date && slotsFor(date).map((h) => <button key={h} type="button" className="time" disabled={isFull(svc, date, h)} aria-pressed={hour === h} onClick={() => setHour(h)}>{clock(h)}</button>)}</div>
               <label className="f">Your name<input id="name" autoComplete="name" required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
               <label className="f">Mobile number<input id="phone" type="tel" autoComplete="tel" required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} /></label>
-              {LIVE && svc === 'iv' && place === 'home' && <label className="f">Address for the visit<input id="address" autoComplete="street-address" required value={addr} onChange={(e) => setAddr(e.target.value)} /></label>}
+              {LIVE && svc === 'iv' && place === 'home' && <Address cls="f" d={addr} onChange={setAddr} />}
               {LIVE && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} style={{ position: 'absolute', left: '-9999px' }} />}
               {/* Optional and unchecked by default (10DLC carrier rule), same terms as the contact form's service texts box */}
               {LIVE && <label className="ck"><input id="texts" type="checkbox" checked={texts} onChange={(e) => setTexts(e.target.checked)} /><span>(Optional) Service texts: By checking this box and booking, I agree to receive text messages from Body Tan And Wellness Center at the number provided about my visits and account, such as appointment reminders, service updates and replies to my questions. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. We do not share mobile information with third parties for marketing.</span></label>}
@@ -543,7 +544,7 @@ export default function IVTherapy() {
             {iv && <p style={{ marginBottom: 18 }}>{LIVE ? 'You’ll fill in your health form with the nurse at your visit, and our clinician reviews it before your drip.' : formDone ? 'Health form filled in.' : <>Health form still to do. <button className="line" onClick={() => next('health')}>Fill it in now</button></>}</p>}
             {talk && !iv && <p style={{ marginBottom: 18 }}>We’ll call you at that time. Your {money(fee)} comes off your IV when you book it.</p>}
             <div className="row">{other && <button className="gold" onClick={addOther}>{other === 'spray' ? 'Add a spray tan' : 'Add an IV drip'}</button>}
-            <button className="line" onClick={() => { setVisit([]); setPlanId(null); setPack(false); setShots([]); setHealth({}); setFormDone(false); setAddr(''); setPlace('salon'); setTexts(false); setFresh(fresh + 1); setDate(null); setHour(null); setDrip(''); next('pick'); }}>Start over</button></div>
+            <button className="line" onClick={() => { setVisit([]); setPlanId(null); setPack(false); setShots([]); setHealth({}); setFormDone(false); setAddr({}); setPlace('salon'); setTexts(false); setFresh(fresh + 1); setDate(null); setHour(null); setDrip(''); next('pick'); }}>Start over</button></div>
           </>}
         </div>
       </div></section>
