@@ -529,6 +529,7 @@ export default function IVTherapy() {
               </div>}
               {svc === 'spray' && pack && <p style={{ marginBottom: 18 }}>Pick a time for your first one. You’ll schedule the other two later.</p>}
               {svc === 'iv' && plan && <p className="note">{plan.name} membership, {money(plan.price)} a month. <button type="button" className="txt" onClick={() => setPlanId(null)}>Remove</button></p>}
+              {LIVE && svc === 'iv' && <p style={{ marginBottom: 14, fontSize: 15 }}>Already on a monthly plan? <a href="https://portal.bodytanandwellness.com/my"><u>Sign in</u></a> to book your included drips with nothing to pay.</p>}
               {svc === 'iv' && <DripPicker list={bookable} chosen={chosen} plan={plan} shots={shots} setShots={setShots} onPick={(id) => { setDrip(id); setHour(null); setShots(shots.filter((x) => canAdd(DRIPS.find((d) => d.id === id), x))); }} onOpen={setOpen} onTalk={bookTalk} />}
               {LIVE && svc === 'iv' && open2.home && <div className="svc" role="group" aria-label="Where">
                 <button type="button" className="tab" aria-pressed={place === 'salon'} onClick={() => { setPlace('salon'); setHour(null); }}>At the drip lounge</button>
