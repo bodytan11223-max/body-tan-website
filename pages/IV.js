@@ -1,3 +1,4 @@
+import HsaBadge from '../components/HsaBadge.js';
 import Address from '../components/Address';
 import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
@@ -116,6 +117,9 @@ const HEALTH = [
 const MONTHS_AHEAD = 3;
 // Turn on only once sendBooking really delivers requests to the salon.
 const BOOKING_LIVE = false;
+// HSA/FSA badge. Turn HSA_ON on only after the practice's payment account is set up as medical and a real HSA card has gone through.
+// HSA_DRIPS: ids of the drips the doctor picked. Until then /IV/test shows it on Hydrate as a sample.
+const HSA_ON = false, HSA_DRIPS = [];
 const HOME_FEE = 100; // added for a home visit
 // /IV is public: the menu, with booking by phone. /IV/test is the unlisted copy with online booking, for made-up clients only.
 // To open online booking to everyone, set NEXT_PUBLIC_IV_PUBLIC=true (the terms page and home page wording follow it).
@@ -513,6 +517,7 @@ export default function IVTherapy({ test = false }) {
           {open.note && <p className="note">{open.note}</p>}
           {!open.consult && <div className="pairs"><b>{PHONED ? 'Pairs well with' : 'Pairs well with. Tap to add it to your visit.'}</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => PHONED ? <a key={x.id} href={'/IV/shots#' + x.id}>{x.name}<span>{money(SHOTS[x.name])}</span></a> : <AddOn key={x.id} x={x} d={open} shots={shots} setShots={setShots} line />)}</div>}
           {PHONED ? <a className="gold" href="tel:7183752167"><span>Call to book, <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}{shots.length > 0 && ` with ${shots.length} add-on${shots.length > 1 ? 's' : ''}`}</button>}
+          {(test ? open.id === 'hydrate' || HSA_DRIPS.includes(open.id) : HSA_ON && HSA_DRIPS.includes(open.id)) && <HsaBadge />}
         </>}
       </dialog>
 
