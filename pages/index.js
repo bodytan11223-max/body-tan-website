@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
+import ServiceIcon from '../components/ServiceIcon.js';
 
 export default function Home() {
   const [scrolled, setScrolled] = useState(false);
@@ -202,13 +203,13 @@ export default function Home() {
         <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#1a1a1a', marginBottom: '4rem', letterSpacing: '0.04em', fontWeight: 400 }}>Our Services</h2>
         <div className="services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '2rem', maxWidth: '1000px', margin: '0 auto' }}>
           {[
-            { emoji: '\u2600\uFE0F', title: 'Premium Tanning Beds', desc: '14 state-of-the-art beds for the perfect golden glow. Custom sessions tailored for all skin types.' },
-            { emoji: '💆', title: 'Massage Chair', desc: 'Unwind in our premium massage chair. A relaxing, rejuvenating experience after every tanning session.' },
-            { emoji: '✨', title: 'Spray Tanning', desc: 'Flawless, streak-free spray tans for a natural golden glow without the UV. Quick, customizable results.' },
-            { emoji: '💧', title: 'IV Drips', desc: 'Hydration, vitamins and NAD+ in our drip lounge. IV services provided by Abramov Wellness Family Health.', href: '/IV' }
-          ].map(({ emoji, title, desc, href }) => (
+            { icon: 'sun', title: 'Premium Tanning Beds', desc: '14 state-of-the-art beds for the perfect golden glow. Custom sessions tailored for all skin types.' },
+            { icon: 'chair', title: 'Massage Chair', desc: 'Unwind in our premium massage chair. A relaxing, rejuvenating experience after every tanning session.' },
+            { icon: 'spray', title: 'Spray Tanning', desc: 'Flawless, streak-free spray tans for a natural golden glow without the UV. Quick, customizable results.' },
+            { icon: 'drop', title: 'IV Drips', desc: 'Hydration, vitamins and NAD+ in our drip lounge. IV services provided by Abramov Wellness Family Health.', href: '/IV' }
+          ].map(({ icon, title, desc, href }) => (
             <div key={title} className="service-card" style={{ background: '#F8F3EE', padding: '3rem 2rem', border: '1px solid rgba(201,147,90,0.15)', textAlign: 'center' }}>
-              <div style={{ fontSize: '2rem', marginBottom: '0.8rem' }}>{emoji}</div><h3 style={{ fontSize: '1.5rem', color: '#C9935A', marginBottom: '1rem', letterSpacing: '0.04em', fontWeight: 400 }}>{title}</h3>
+              <div style={{ marginBottom: '1.2rem' }}><ServiceIcon name={icon} /></div><h3 style={{ fontSize: '1.5rem', color: '#C9935A', marginBottom: '1rem', letterSpacing: '0.04em', fontWeight: 400 }}>{title}</h3>
               <p style={{ color: '#666', fontSize: '0.88rem', lineHeight: 1.9 }}>{desc}</p>
               {href && <a href={href} style={{ display: 'inline-block', marginTop: '1rem', color: '#865728', textDecoration: 'underline', fontSize: '0.88rem' }}>See the IV menu</a>}
             </div>
