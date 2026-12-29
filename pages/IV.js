@@ -176,6 +176,10 @@ dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bott
 .note{background:#f9efe4;padding:12px 14px;font-size:15px;margin-bottom:18px}
 .book{padding-block:88px;background:#fff}.box{background:#F8F3EE;border:1px solid rgba(201,147,90,.2);padding:clamp(20px,4vw,40px);margin-top:30px}
 .cols{display:grid;grid-template-columns:1.1fr .9fr;gap:40px}
+.kinds{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 12px;padding-bottom:4px;scrollbar-width:thin}.kinds .tab{flex:none;min-height:40px;padding:6px 14px;font-size:13.5px}
+.picker{margin-bottom:20px}.picker label.f{margin-bottom:16px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:430px;overflow-y:auto;padding:2px;overscroll-behavior:contain}.tiles>p{grid-column:1/-1;padding:12px 0}
+.tile{border:1px solid rgba(201,147,90,.35);background:#fff;padding:0 6px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.35;transition:border-color .2s}.tile:hover,.tile[aria-pressed=true]{border-color:#A67840}.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px #A67840}.tile .pic{align-self:stretch;margin:0 -6px 8px}.tile .pic>*{width:auto;height:118px;margin:auto}.tile b{font-weight:400;font-size:15px;color:#A67840}.tile small{font-size:12px;color:#666;margin:2px 0 4px}.tile>span:last-child{font-size:14px;margin-top:auto}
+.mine{display:flex;gap:16px;background:#fff;border:1px solid #C9935A;padding:12px;margin-bottom:20px;align-items:center}.mine .pic{flex:none;width:96px}.mine>div{flex:1}.mine b{display:block;font-weight:400;font-size:21px;line-height:1.3;color:#A67840}.mine em{font-style:normal;font-size:14px;color:#666}.mine p{font-size:15px;margin:2px 0 6px}.mine .row{gap:6px 14px;margin-top:4px}.mine .tab{min-height:40px;padding:6px 14px}.mine .txt{padding:0}
 .sug{position:relative}.sug ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% - 14px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid rgba(201,147,90,.5);box-shadow:0 8px 24px rgba(0,0,0,.12)}.sug li{padding:10px;cursor:pointer;font-size:15px}.sug li[aria-selected=true],.sug li:hover{background:#F8F3EE}.sug li span{color:#666}.sug li.osm{font-size:11px;color:#777;cursor:default;background:none;padding:4px 10px}label.f{display:block;font-size:15px;margin-bottom:18px}label.f input,label.f select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid rgba(201,147,90,.5);background:#fff;font-size:16px;border-radius:0}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal span{font-size:13px;color:#666;padding:6px 0}
 .day{height:46px;border:0;background:#fff}.day:hover:not(:disabled){background:#F1E4D6}.day:disabled{background:none;color:#a89b8e;cursor:default}.day[aria-pressed=true],.time[aria-pressed=true]{background:#A67840;color:#fff;font-weight:700}
@@ -241,6 +245,48 @@ const Hero = () => <svg className="heropic" viewBox="0 0 1600 760" role="img" ar
   {HERO.map(([id, x, y, k]) => <g key={id} transform={`translate(${x - 235 * k} ${y - 345 * k}) scale(${k})`}><Label d={DRIPS.find((d) => d.id === id)} dark /></g>)}
 </svg>;
 const Pic = ({ d }) => LABELS[d.id] || LABELS[dripKey(d)] ? <span className="pic"><Bag d={d} /></span> : <span className="pic"><img src={'/iv/' + (d.photo || d.id) + '.jpg'} alt={d.name + ' IV bag'} loading="lazy" width="750" height="1000" /></span>;
+
+// Picking a drip: narrow by kind or by typing, then tap a picture. Once picked it folds down to that one drip.
+// Words people type that aren't in a drip's name or ingredients. Only used to find a drip, never shown. Keep to what the page already says about each one.
+const ALSO = {
+  hydrate: 'thirsty thirst dehydrated dehydration dry water heat hot summer sun travel flight workout electrolyte', energize: 'tired energy energized fatigue fatigued exhausted exhaustion sluggish drained worn low awake busy work boost wake',
+  b12: 'tired energy fatigue quick fast short lunch cheap cheapest boost', myers: 'tired energy relax relaxed relaxing vitamins multivitamin classic popular general wellness mix pick me up', reset: 'travel traveling trip flight flying plane jetlag jet lag vacation weekend party worn tired busy restart refresh',
+  defend: 'immune immunity cold season winter germs travel antioxidant kids school', defendmax: 'immune immunity cold season winter germs strong strongest high dose antioxidant', vitc: 'immune immunity skin antioxidant c orange simple',
+  glow: 'skin hair nails nail face beauty beautiful glowing pretty wedding event radiant antioxidant', golden: 'tan tanning tanned skin dry beach summer bronze glowing', focus: 'concentrate concentration brain mind mental clarity foggy fog study studying work exam busy',
+  hangover: 'hungover hung over drinking drunk alcohol party partying wedding weekend nausea nauseous queasy morning', settle: 'stomach tummy belly nausea nauseous queasy vomiting upset digestion', migraine: 'headache headaches head pain migraines ache',
+  pms: 'period menstrual cramps cramp cramping monthly bloating bloated women', prefast: 'fast fasting before kippur ramadan holiday', postfast: 'fast fasting after kippur ramadan holiday break', recovery: 'workout gym exercise sore soreness muscle muscles sports sport athlete running run marathon race training lifting game',
+  longevity: 'aging age ageing antiaging anti older young younger healthy nac', allin: 'everything all vitamins complete full most best multivitamin', nad: 'nad nad+ aging age antiaging energy focus brain cells cellular', recharge: 'nad nad+ aging age antiaging energy cells cellular nr niacin b3',
+};
+const CARE = ['sick', 'ill', 'flu', 'fever', 'covid', 'infection', 'pregnant', 'pregnancy', 'chest', 'faint', 'fainting', 'dizzy', 'breathing']; // needs a person, not a menu
+const SKIP = 'i im ive am a an the my me is are and or of to for with in on some something someone want wants need needs feel feeling feels like help helps good get got have having had very so really after from drip drips iv ivs bag please what which'.split(' ');
+const plain = (t) => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
+const near = (a, b, max) => { // is a within max typos of b?
+  if (Math.abs(a.length - b.length) > max) return false; let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const now = [i]; for (let k = 1; k <= b.length; k++) now[k] = Math.min(row[k] + 1, now[k - 1] + 1, row[k - 1] + (a[i - 1] !== b[k - 1])); row = now; } return row[b.length] <= max;
+};
+const hit = (w, text) => text.split(' ').reduce((best, x) => Math.max(best, x === w ? 3 : w.length > 1 && x.startsWith(w) ? 2 : w.length > 4 && x[0] === w[0] && near(w, x, w.length > 7 ? 2 : 1) ? 1 : 0), 0);
+/** Finds drips by name, ingredient, kind, or how someone feels. Best match first; if nothing has every word, it shows what has any. */
+export const findDrips = (list, typed) => {
+  const all = plain(typed).split(' ').filter(Boolean), words = all.filter((w) => !SKIP.includes(w)); if (!words.length) return list;
+  const scored = list.map((d) => { const name = plain(d.name), top = plain([d.level, d.aka, ...d.has].join(' ')), more = plain([d.group, d.line, ALSO[d.id] || ALSO[d.photo]].join(' ')); const each = words.map((w) => Math.max(hit(w, name) * 10, hit(w, top) * 4, hit(w, more) * 3)); return { d, n: each.filter(Boolean).length, score: each.reduce((a, b) => a + b, 0) + (name.startsWith(plain(typed)) ? 50 : 0) }; });
+  const full = scored.filter((x) => x.n === words.length), use = full.length ? full : scored.filter((x) => x.n); return use.sort((a, b) => b.n - a.n || b.score - a.score).map((x) => x.d);
+};
+const DripPicker = ({ list, chosen, plan, onPick, onOpen, onTalk }) => {
+  const [find, setFind] = useState(''), [kind, setKind] = useState('All'), [swap, setSwap] = useState(false), back = useRef(null), search = useRef(null);
+  const picked = chosen && list.includes(chosen) ? chosen : null, typed = find.trim(), care = plain(find).split(' ').some((w) => CARE.includes(w)), kinds = GROUPS.filter((g) => list.some((d) => d.group === g));
+  const show = findDrips(list.filter((d) => typed || kind === 'All' || !kinds.includes(kind) || d.group === kind), find).filter((d, i, a) => a.findIndex((x) => dripKey(x) === dripKey(d) && x.name === d.name) === i);
+  const price = (d) => plan ? 'Included' : (d.level && d.photo === 'nad' ? 'from ' : '') + money(d.price), pick = (d) => { onPick(d.id); setSwap(false); setFind(''); setTimeout(() => back.current && back.current.focus({ preventScroll: true }), 30); };
+  if (picked && !swap) { const levels = list.filter((d) => d.level && d.name === picked.name); return <div className="mine" id="drip"><Pic d={picked} /><div>
+    <b>{picked.name}</b><em>{picked.aka}</em><p>{plan ? 'Included in your membership' : money(picked.price)} · about {!picked.mins ? '1 hour' : picked.mins < 60 ? picked.mins + ' minutes' : picked.mins / 60 + ' hours'}</p>
+    {levels.length > 1 && <div className="row" role="group" aria-label="Dose level">{levels.map((d) => <button key={d.id} type="button" className="tab" aria-pressed={d.id === picked.id} onClick={() => onPick(d.id)}>{d.level}</button>)}</div>}
+    <div className="row"><button type="button" className="txt" onClick={() => onOpen(picked)}>What’s in it</button><button type="button" className="txt" ref={back} onClick={() => { setSwap(true); setTimeout(() => search.current && search.current.focus({ preventScroll: true }), 30); }}>Change drip</button></div></div></div>; }
+  return <div className="picker" id="drip"><label className="f">Your drip<input ref={search} type="search" value={find} placeholder="Try tired, skin, headache or B12" onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (typed && show.length) pick(show[0]); } }} /></label>
+    {!typed && kinds.length > 1 && <div className="kinds" role="group" aria-label="Kind of drip">{['All', ...kinds].map((g) => <button key={g} type="button" className="tab" aria-pressed={kind === g} onClick={() => setKind(g)}>{g}</button>)}</div>}
+    {care && <p className="note">If you’re sick or pregnant, or have symptoms that worry you, talk with our medical provider before you book. For chest pain or trouble breathing, call 911. <button type="button" className="txt" onClick={onTalk}>Schedule a call</button></p>}
+    <div className="tiles" aria-live="polite">{show.map((d) => <button key={d.id} type="button" className="tile" aria-pressed={!!picked && picked.name === d.name} onClick={() => pick(d)}><Pic d={d} /><b>{d.name}</b><small>{d.aka}</small><span>{price(d)}</span></button>)}
+      {!show.length && <p>No match for that. <button type="button" className="txt" onClick={() => { setFind(''); setKind('All'); }}>Show all drips</button> or <button type="button" className="txt" onClick={onTalk}>ask our medical provider</button></p>}</div>
+    {swap && <button type="button" className="txt" onClick={() => { setSwap(false); setFind(''); }}>Keep {picked && picked.name}</button>}</div>;
+};
 
 export default function IVTherapy() {
   const [group, setGroup] = useState('All');
@@ -475,12 +521,7 @@ export default function IVTherapy() {
               </div>}
               {svc === 'spray' && pack && <p style={{ marginBottom: 18 }}>Pick a time for your first one. You’ll schedule the other two later.</p>}
               {svc === 'iv' && plan && <p className="note">{plan.name} membership, {money(plan.price)} a month. <button type="button" className="txt" onClick={() => setPlanId(null)}>Remove</button></p>}
-              {svc === 'iv' && <label className="f">Your drip
-                <select id="drip" value={drip} onChange={(e) => { setDrip(e.target.value); setHour(null); }} required>
-                  <option value="">Choose a drip</option>
-                  {GROUPS.map((g) => [g, bookable.filter((d) => d.group === g)]).filter(([, l]) => l.length).map(([g, l]) => <optgroup key={g} label={g}>{l.map((d) => <option key={d.id} value={d.id}>{dripName(d)}{d.level ? '' : ' (' + d.aka + ')'}{plan ? '' : ', ' + money(d.price)}</option>)}</optgroup>)}
-                </select>
-              </label>}
+              {svc === 'iv' && <DripPicker list={bookable} chosen={chosen} plan={plan} onPick={(id) => { setDrip(id); setHour(null); }} onOpen={setOpen} onTalk={bookTalk} />}
               {LIVE && svc === 'iv' && open2.home && <div className="svc" role="group" aria-label="Where">
                 <button type="button" className="tab" aria-pressed={place === 'salon'} onClick={() => { setPlace('salon'); setHour(null); }}>At the drip lounge</button>
                 <button type="button" className="tab" aria-pressed={place === 'home'} onClick={() => { setPlace('home'); setHour(null); }}>Home visit, + {money(HOME_FEE)}</button>
