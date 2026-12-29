@@ -1,8 +1,8 @@
 // Passes IV open times and bookings between the IV page and the portal. The key stays on the server.
 export default async function handler(req, res) {
-  const url = process.env.PORTAL_URL, key = process.env.IV_SITE_KEY;
+  const url = process.env.PORTAL_URL, key = process.env.IV_SITE_KEY || '';
   res.setHeader('Cache-Control', 'no-store');
-  if (process.env.NEXT_PUBLIC_IV_BOOKING !== 'true' || !url || !key) return res.status(404).json({ error: 'Not found' });
+  if (process.env.NEXT_PUBLIC_IV_BOOKING !== 'true' || !url) return res.status(404).json({ error: 'Not found' });
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Not allowed' });
   const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   try {
