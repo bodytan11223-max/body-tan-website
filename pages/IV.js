@@ -134,7 +134,9 @@ const longDate = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 
 export const css = `
 *{margin:0;padding:0;box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:100px;color-scheme:light}
-body{background:#F8F3EE;color:#1a1a1a;font:400 15px/1.9 'Century Gothic','Raleway',Arial,sans-serif;overflow-x:clip;letter-spacing:.02em}
+@font-face{font-family:'Raleway';src:url(/raleway.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{font-feature-settings:'lnum'}
+body{background:#F8F3EE;color:#1a1a1a;font:400 15px/1.9 'Raleway','Century Gothic',Arial,sans-serif;overflow-x:clip;letter-spacing:.02em}
 a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid #A67840;outline-offset:3px}
 .wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
