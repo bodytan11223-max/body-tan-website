@@ -521,7 +521,7 @@ export default function IVTherapy() {
               <div className="svc three" role="group" aria-label="Service">
                 {Object.keys(SERVICES).map((k) => <button key={k} type="button" className="tab" aria-pressed={svc === k} onClick={() => pickService(k)}>{SERVICES[k].name}</button>)}
               </div>
-              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. It takes up to 30 minutes. {plan && LIVE ? `Included in your ${plan.name} plan: pay ${money(fee)} now and it comes off your first month.` : plan ? 'Free with your ' + plan.name + ' plan.' : money(fee) + ', credited toward your IV.'}</p>}
+              {svc === 'consult' && <p style={{ marginBottom: 18, fontSize: 18 }}>A phone call with our medical provider to choose your drip. It takes up to 30 minutes. {plan && LIVE ? `Included in your ${plan.name} plan: pay ${money(fee)} now and it comes off your first month.` : plan ? 'Free with your ' + plan.name + ' plan.' : money(fee) + ', credited toward your IV.'}{LIVE && <><br />Already on an IV plan? <a href="https://portal.bodytanandwellness.com/my"><u>Sign in and book it free</u></a>.</>}</p>}
               {svc === 'spray' && <p style={{ marginBottom: 18, fontSize: 18 }}>Full-body spray tan, applied by hand.</p>}
               {svc === 'spray' && <div className="svc" role="group" aria-label="Spray tan price">
                 <button type="button" className="tab" aria-pressed={!pack} onClick={() => setPack(false)}>One for {money(SERVICES.spray.price)}</button>
@@ -606,7 +606,7 @@ export default function IVTherapy() {
         <div className="cols">
           <div>
             <details open><summary>Who gives the drip?</summary><p>IV services at the Body Tan drip lounge are provided by Abramov Wellness Family Health, a separate medical practice.</p></details>
-            <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, paid when you book, and the full $100 comes off your IV.</p></details>
+            <details><summary>What if I don’t know which drip to get?</summary><p>Schedule a call with our medical provider. The consultation is $100, paid when you book, and the full $100 comes off your IV. Plan members sign in and book it free.</p></details>
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is an IV drip?</summary><p>Most drips take about 30 to 60 minutes. NAD+ runs from about an hour and a half to four hours, depending on the dose. Iron takes 30 to 60 minutes, plus at least 30 minutes of monitoring.</p></details>
             <details><summary>How does membership work?</summary><p>You’re billed monthly for your plan. Unused drips roll over for one month, there’s no minimum, and you can cancel any time. The clinician still has to approve each drip.</p></details>
