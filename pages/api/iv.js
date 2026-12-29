@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     } else {
       const b = req.body && typeof req.body === 'object' ? req.body : {};
       if (s(b.website, 100)) return res.status(200).json({ ok: true }); // hidden field: only bots fill it in
-      const msg = { name: s(b.name, 80), phone: s(b.phone, 40), email: s(b.email, 120), place: s(b.place, 5), ...Object.fromEntries(['street', 'apt', 'city', 'state', 'zip'].map((k) => [k, s(b.address && b.address[k], 120)])), drip: s(b.drip, 30), day: s(b.day, 10), start: Number(b.start), extras: s(b.extras, 200), texts: b.texts === true };
+      const msg = { name: s(b.name, 80), phone: s(b.phone, 40), email: s(b.email, 120), dob: s(b.dob, 10), place: s(b.place, 5), ...Object.fromEntries(['street', 'apt', 'city', 'state', 'zip'].map((k) => [k, s(b.address && b.address[k], 120)])), drip: s(b.drip, 30), day: s(b.day, 10), start: Number(b.start), extras: s(b.extras, 200), texts: b.texts === true };
       r = await fetch(url + '/api/iv/site', { method: 'POST', headers: { 'x-iv-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(msg), signal: AbortSignal.timeout(10000) });
     }
     const out = await r.json();

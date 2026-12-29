@@ -303,7 +303,7 @@ export default function IVTherapy() {
   const [offset, setOffset] = useState(0);
   const [date, setDate] = useState(null);
   const [hour, setHour] = useState(null);
-  const [who, setWho] = useState({ name: '', phone: '', email: '', ok: false });
+  const [who, setWho] = useState({ name: '', phone: '', email: '', dob: '', ok: false });
   const [step, setStep] = useState('pick');
   const [shots, setShots] = useState([]);
   const [svc, setSvc] = useState('iv');
@@ -383,7 +383,7 @@ export default function IVTherapy() {
     setBusy(true); setErr('');
     let ok = false, pay = null, say = 'Couldn’t book. Check your connection and try again.';
     try {
-      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, email: who.email, texts, website: trap, ...(call ? { place: 'call', day: iso(call.date), start: call.at } : { place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', ') }) }) });
+      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, email: who.email, dob: who.dob, texts, website: trap, ...(call ? { place: 'call', day: iso(call.date), start: call.at } : { place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', ') }) }) });
       const j = await r.json(); ok = r.ok; pay = j.pay; if (!ok) say = j.error;
     } catch (e) { /* say stays */ }
     setBusy(false);
@@ -557,6 +557,7 @@ export default function IVTherapy() {
               <label className="f">Your name<input id="name" autoComplete="name" required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
               <label className="f">Mobile number<input id="phone" type="tel" autoComplete="tel" required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} /></label>
               <label className="f">Email<input id="email" type="email" autoComplete="email" maxLength={120} required value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} /></label>
+              <label className="f">Date of birth<input id="dob" type="date" autoComplete="bday" required min="1905-01-01" max={today ? iso(new Date(today.getFullYear() - 18, today.getMonth(), today.getDate())) : undefined} value={who.dob} onChange={(e) => setWho({ ...who, dob: e.target.value })} /></label>
               {LIVE && svc === 'iv' && place === 'home' && <Address cls="f" d={addr} onChange={setAddr} />}
               {LIVE && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} style={{ position: 'absolute', left: '-9999px' }} />}
               {/* Optional and unchecked by default (10DLC carrier rule), same terms as the contact form's service texts box */}
