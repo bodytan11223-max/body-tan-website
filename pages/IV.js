@@ -171,7 +171,8 @@ dialog .pic{margin:-32px -32px 22px}dialog .pic>*{width:auto;height:min(34vh,300
 dialog{margin:auto;border:0;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:32px;background:#fff;color:#1a1a1a}dialog::backdrop{background:rgba(40,25,12,.55)}
 dialog .p{font-size:28px;color:#A67840;margin:6px 0 12px}dialog h3{font-size:30px;padding-right:44px}
 dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bottom:1px solid rgba(201,147,90,.2)}
-.pairs{margin:0 0 20px}.pairs b{display:block;font-weight:400;font-size:14px;color:#666;margin-bottom:8px}.pairs a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 14px;margin-bottom:8px;border:1px solid rgba(201,147,90,.4);color:#A67840}.pairs a:hover{border-color:#A67840}.pairs a span{color:#666;font-size:14px}.card{scroll-margin-top:100px}
+.pairs{margin:0 0 20px}.pairs b{display:block;font-weight:400;font-size:14px;color:#666;margin-bottom:8px}.pairs a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 14px;margin-bottom:8px;border:1px solid rgba(201,147,90,.4);color:#A67840}.pairs a:hover{border-color:#A67840}.pairs a span{color:#666;font-size:14px}
+.add{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid rgba(201,147,90,.4);background:#fff;padding:6px 12px 6px 6px;margin-bottom:8px;line-height:1.35}.add:hover{border-color:#A67840}.add img{object-fit:cover;flex:none}.add>span{flex:1}html .add b{display:block;font-weight:400;font-size:16px;color:#1a1a1a;margin:0}.add small{display:block;font-size:13px;color:#666}html .add em{font-style:normal;font-size:14px;color:#A67840;white-space:nowrap}.add[aria-pressed=true]{background:#A67840;border-color:#A67840}html .add[aria-pressed=true] :is(b,small,em){color:#fff}.card{scroll-margin-top:100px}
 .x{position:absolute;z-index:2;left:14px;top:14px;width:44px;height:44px;border:0;background:#fff;font-size:26px;line-height:1}
 .note{background:#f9efe4;padding:12px 14px;font-size:15px;margin-bottom:18px}
 .book{padding-block:88px;background:#fff}.box{background:#F8F3EE;border:1px solid rgba(201,147,90,.2);padding:clamp(20px,4vw,40px);margin-top:30px}
@@ -179,7 +180,7 @@ dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bott
 .kinds{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 12px;padding-bottom:4px;scrollbar-width:thin}.kinds .tab{flex:none;min-height:40px;padding:6px 14px;font-size:13.5px}
 .picker{margin-bottom:20px}.picker label.f{margin-bottom:16px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:430px;overflow-y:auto;padding:2px;overscroll-behavior:contain}.tiles>p{grid-column:1/-1;padding:12px 0}
 .tile{border:1px solid rgba(201,147,90,.35);background:#fff;padding:0 6px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.35;transition:border-color .2s}.tile:hover,.tile[aria-pressed=true]{border-color:#A67840}.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px #A67840}.tile .pic{align-self:stretch;margin:0 -6px 8px}.tile .pic>*{width:auto;height:118px;margin:auto}.tile b{font-weight:400;font-size:15px;color:#A67840}.tile small{font-size:12px;color:#666;margin:2px 0 4px}.tile>span:last-child{font-size:14px;margin-top:auto}
-.mine{display:flex;gap:16px;background:#fff;border:1px solid #C9935A;padding:12px;margin-bottom:20px;align-items:center}.mine .pic{flex:none;width:96px}.mine>div{flex:1}.mine b{display:block;font-weight:400;font-size:21px;line-height:1.3;color:#A67840}.mine em{font-style:normal;font-size:14px;color:#666}.mine p{font-size:15px;margin:2px 0 6px}.mine .row{gap:6px 14px;margin-top:4px}.mine .tab{min-height:40px;padding:6px 14px}.mine .txt{padding:0}
+.mine{display:flex;flex-wrap:wrap;gap:16px;background:#fff;border:1px solid #C9935A;padding:12px;margin-bottom:20px;align-items:center}.mine .pic{flex:none;width:96px}.mine>div:not(.extras){flex:1}.extras{flex:1 0 100%;border-top:1px solid rgba(201,147,90,.25);padding-top:12px}.mine .extras>b{font-size:15px;color:#1a1a1a;margin-bottom:8px}.extras>b small{color:#666}.mine b{display:block;font-weight:400;font-size:21px;line-height:1.3;color:#A67840}.mine em{font-style:normal;font-size:14px;color:#666}.mine p{font-size:15px;margin:2px 0 6px}.mine .row{gap:6px 14px;margin-top:4px}.mine .tab{min-height:40px;padding:6px 14px}.mine .txt{padding:0}
 .sug{position:relative}.sug ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% - 14px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid rgba(201,147,90,.5);box-shadow:0 8px 24px rgba(0,0,0,.12)}.sug li{padding:10px;cursor:pointer;font-size:15px}.sug li[aria-selected=true],.sug li:hover{background:#F8F3EE}.sug li span{color:#666}.sug li.osm{font-size:11px;color:#777;cursor:default;background:none;padding:4px 10px}label.f{display:block;font-size:15px;margin-bottom:18px}label.f input,label.f select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid rgba(201,147,90,.5);background:#fff;font-size:16px;border-radius:0}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal span{font-size:13px;color:#666;padding:6px 0}
 .day{height:46px;border:0;background:#fff}.day:hover:not(:disabled){background:#F1E4D6}.day:disabled{background:none;color:#a89b8e;cursor:default}.day[aria-pressed=true],.time[aria-pressed=true]{background:#A67840;color:#fff;font-weight:700}
@@ -271,15 +272,20 @@ export const findDrips = (list, typed) => {
   const scored = list.map((d) => { const name = plain(d.name), top = plain([d.level, d.aka, ...d.has].join(' ')), more = plain([d.group, d.line, ALSO[d.id] || ALSO[d.photo]].join(' ')); const each = words.map((w) => Math.max(hit(w, name) * 10, hit(w, top) * 4, hit(w, more) * 3)); return { d, n: each.filter(Boolean).length, score: each.reduce((a, b) => a + b, 0) + (name.startsWith(plain(typed)) ? 50 : 0) }; });
   const full = scored.filter((x) => x.n === words.length), use = full.length ? full : scored.filter((x) => x.n); return use.sort((a, b) => b.n - a.n || b.score - a.score).map((x) => x.d);
 };
-const DripPicker = ({ list, chosen, plan, onPick, onOpen, onTalk }) => {
+const canAdd = (d, name) => !(name === 'Vitamin C' && d.has.includes('High-dose vitamin C'));
+/** One add-on to tap on or off. It stays on the page and goes straight onto the visit. */
+const AddOn = ({ x, d, shots, setShots, line }) => { const on = shots.includes(x.name); return <button type="button" className="add" aria-pressed={on} onClick={() => setShots(on ? shots.filter((s) => s !== x.name) : [...shots, x.name])}><img src={'/iv/shots/' + x.id + '.jpg'} alt="" width="36" height="48" loading="lazy" /><span><b>{d.has.includes(x.name) ? 'Extra ' : ''}{x.name}</b><small>{line ? x.line + ' ' : ''}{IN_DRIP.includes(x.name) ? 'Goes in your drip' : 'Given as a shot'}</small></span><em>{on ? 'Added ✓' : '+ ' + money(SHOTS[x.name])}</em></button>; };
+const DripPicker = ({ list, chosen, plan, shots, setShots, onPick, onOpen, onTalk }) => {
+  const [every, setEvery] = useState(false);
   const [find, setFind] = useState(''), [kind, setKind] = useState('All'), [swap, setSwap] = useState(false), back = useRef(null), search = useRef(null);
   const picked = chosen && list.includes(chosen) ? chosen : null, typed = find.trim(), care = plain(find).split(' ').some((w) => CARE.includes(w)), kinds = GROUPS.filter((g) => list.some((d) => d.group === g));
   const show = findDrips(list.filter((d) => typed || kind === 'All' || !kinds.includes(kind) || d.group === kind), find).filter((d, i, a) => a.findIndex((x) => dripKey(x) === dripKey(d) && x.name === d.name) === i);
   const price = (d) => plan ? 'Included' : (d.level && d.photo === 'nad' ? 'from ' : '') + money(d.price), pick = (d) => { onPick(d.id); setSwap(false); setFind(''); setTimeout(() => back.current && back.current.focus({ preventScroll: true }), 30); };
-  if (picked && !swap) { const levels = list.filter((d) => d.level && d.name === picked.name); return <div className="mine" id="drip"><Pic d={picked} /><div>
+  if (picked && !swap) { const pair = (x) => PAIRS[dripKey(picked)].includes(x.id), levels = list.filter((d) => d.level && d.name === picked.name); return <div className="mine" id="drip"><Pic d={picked} /><div>
     <b>{picked.name}</b><em>{picked.aka}</em><p>{plan ? 'Included in your membership' : money(picked.price)} · about {!picked.mins ? '1 hour' : picked.mins < 60 ? picked.mins + ' minutes' : picked.mins / 60 + ' hours'}</p>
     {levels.length > 1 && <div className="row" role="group" aria-label="Dose level">{levels.map((d) => <button key={d.id} type="button" className="tab" aria-pressed={d.id === picked.id} onClick={() => onPick(d.id)}>{d.level}</button>)}</div>}
-    <div className="row"><button type="button" className="txt" onClick={() => onOpen(picked)}>What’s in it</button><button type="button" className="txt" ref={back} onClick={() => { setSwap(true); setTimeout(() => search.current && search.current.focus({ preventScroll: true }), 30); }}>Change drip</button></div></div></div>; }
+    <div className="row"><button type="button" className="txt" onClick={() => onOpen(picked)}>What’s in it</button><button type="button" className="txt" ref={back} onClick={() => { setSwap(true); setTimeout(() => search.current && search.current.focus({ preventScroll: true }), 30); }}>Change drip</button></div></div>
+    <div className="extras"><b>Add-ons <small>(optional)</small></b>{SHOT_INFO.filter((x) => canAdd(picked, x.name)).sort((a, b) => pair(b) - pair(a)).filter((x) => every || pair(x) || shots.includes(x.name)).map((x) => <AddOn key={x.id} x={x} d={picked} shots={shots} setShots={setShots} />)}<button type="button" className="txt" onClick={() => setEvery(!every)}>{every ? 'Show fewer' : 'See all add-ons'}</button></div></div>; }
   return <div className="picker" id="drip"><label className="f">Your drip<input ref={search} type="search" value={find} placeholder="Try tired, skin, headache or B12" onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (typed && show.length) pick(show[0]); } }} /></label>
     {!typed && kinds.length > 1 && <div className="kinds" role="group" aria-label="Kind of drip">{['All', ...kinds].map((g) => <button key={g} type="button" className="tab" aria-pressed={kind === g} onClick={() => setKind(g)}>{g}</button>)}</div>}
     {care && <p className="note">If you’re sick or pregnant, or have symptoms that worry you, talk with our medical provider before you book. For chest pain or trouble breathing, call 911. <button type="button" className="txt" onClick={onTalk}>Schedule a call</button></p>}
@@ -297,7 +303,7 @@ export default function IVTherapy() {
   const [offset, setOffset] = useState(0);
   const [date, setDate] = useState(null);
   const [hour, setHour] = useState(null);
-  const [who, setWho] = useState({ name: '', phone: '', ok: false });
+  const [who, setWho] = useState({ name: '', phone: '', email: '', ok: false });
   const [step, setStep] = useState('pick');
   const [shots, setShots] = useState([]);
   const [svc, setSvc] = useState('iv');
@@ -344,7 +350,7 @@ export default function IVTherapy() {
   const choosePlan = (p) => { setPlanId(p.id); if (!chosen || !p.covers(chosen)) { setDrip(p.id === 'nad' ? 'nad-1' : p.id === 'b12' ? 'b12' : ''); setHour(null); } pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
   const pickService = (k) => { if (k !== svc) { setSvc(k); setHour(null); } };
   const go = (id) => document.getElementById(id).scrollIntoView();
-  const choose = (id) => { dlg.current.close(); setDrip(id); if (plan && !plan.covers(DRIPS.find((d) => d.id === id))) setPlanId(null); setHour(null); pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots([]); setTimeout(() => go('book'), 30); };
+  const choose = (id) => { dlg.current.close(); setDrip(id); if (plan && !plan.covers(DRIPS.find((d) => d.id === id))) setPlanId(null); if (id !== drip) setHour(null); pickService('iv'); setStep('pick'); setVisit(visit.filter((v) => v.svc !== 'iv')); setShots(shots.filter((x) => canAdd(DRIPS.find((d) => d.id === id), x))); setTimeout(() => go('book'), 30); };
   const next = (s) => { setStep(s); setTimeout(() => { go('book'); if (head.current) head.current.focus({ preventScroll: true }); }, 30); };
   // Full slots, per service. Connect the booking system here; for now it only knows this visitor's own picks.
   const lasts = (k) => (k === 'iv' && chosen && chosen.mins) || SERVICES[k].mins;
@@ -375,7 +381,7 @@ export default function IVTherapy() {
     setBusy(true); setErr('');
     let ok = false, pay = null, say = 'Couldn’t book. Check your connection and try again.';
     try {
-      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', '), texts, website: trap }) });
+      const r = await fetch('/api/iv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.name, phone: who.phone, email: who.email, place, address: addr, drip, day: iso(iv.date), start: iv.at, extras: [plan && plan.name + ' plan', ...shots].filter(Boolean).join(', '), texts, website: trap }) });
       const j = await r.json(); ok = r.ok; pay = j.pay; if (!ok) say = j.error;
     } catch (e) { /* say stays */ }
     setBusy(false);
@@ -439,7 +445,7 @@ export default function IVTherapy() {
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
-          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="/IV/shots">Shots</a><a href="#members">Membership</a><a href="#info">Questions</a>
+          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="/IV/shots">Shots</a><a href="#members">Membership</a><a href="#info">Questions</a>{LIVE && <a href="https://portal.bodytanandwellness.com/my">My visits</a>}
           <a href="#book" className="gold">Book now</a>
         </div>
       </div></nav>
@@ -498,14 +504,14 @@ export default function IVTherapy() {
           {open.level && <div className="row lv" role="group" aria-label="Dose level">{DRIPS.filter((d) => d.level && d.photo === open.photo).map((d) => <button key={d.id} className="tab" aria-pressed={d.id === open.id} onClick={() => setOpen(d)}>{d.level}</button>)}</div>}<p>{ABOUT[open.photo || open.id]}</p>{open.mins && <p>Allow about {open.mins < 60 ? open.mins + ' minutes' : open.mins / 60 + ' hours'}.</p>}
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
-          <p className="pairs"><b>Pairs well with</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => <a key={x.id} href={'/IV/shots#' + x.id}>{x.name}<span>{IN_DRIP.includes(x.name) ? 'add-in' : 'shot'}, {money(SHOTS[x.name])}</span></a>)}</p>
-          {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}</button>}
+          {!open.consult && <div className="pairs"><b>Pairs well with. Tap to add it to your visit.</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => <AddOn key={x.id} x={x} d={open} shots={shots} setShots={setShots} line />)}</div>}
+          {open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}{shots.length > 0 && ` with ${shots.length} add-on${shots.length > 1 ? 's' : ''}`}</button>}
         </>}
       </dialog>
 
       <section id="book" className="book wrap"><div className="in">
         <p className="eye">Booking</p>
-        <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? 'Add a bonus shot?' : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
+        <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? (shots.length ? 'Review your visit' : 'Add a bonus shot?') : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
         <div className="box">
           {err && <p className="note" role="alert">{err}</p>}
           {step === 'pick' && <form className="cols" onSubmit={submit}>
@@ -521,7 +527,7 @@ export default function IVTherapy() {
               </div>}
               {svc === 'spray' && pack && <p style={{ marginBottom: 18 }}>Pick a time for your first one. You’ll schedule the other two later.</p>}
               {svc === 'iv' && plan && <p className="note">{plan.name} membership, {money(plan.price)} a month. <button type="button" className="txt" onClick={() => setPlanId(null)}>Remove</button></p>}
-              {svc === 'iv' && <DripPicker list={bookable} chosen={chosen} plan={plan} onPick={(id) => { setDrip(id); setHour(null); }} onOpen={setOpen} onTalk={bookTalk} />}
+              {svc === 'iv' && <DripPicker list={bookable} chosen={chosen} plan={plan} shots={shots} setShots={setShots} onPick={(id) => { setDrip(id); setHour(null); setShots(shots.filter((x) => canAdd(DRIPS.find((d) => d.id === id), x))); }} onOpen={setOpen} onTalk={bookTalk} />}
               {LIVE && svc === 'iv' && open2.home && <div className="svc" role="group" aria-label="Where">
                 <button type="button" className="tab" aria-pressed={place === 'salon'} onClick={() => { setPlace('salon'); setHour(null); }}>At the drip lounge</button>
                 <button type="button" className="tab" aria-pressed={place === 'home'} onClick={() => { setPlace('home'); setHour(null); }}>Home visit, + {money(HOME_FEE)}</button>
@@ -547,6 +553,7 @@ export default function IVTherapy() {
               <div className="times">{date && slotsFor(date).map((h) => <button key={h} type="button" className="time" disabled={isFull(svc, date, h)} aria-pressed={hour === h} onClick={() => setHour(h)}>{clock(h)}</button>)}</div>
               <label className="f">Your name<input id="name" autoComplete="name" required value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
               <label className="f">Mobile number<input id="phone" type="tel" autoComplete="tel" required value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} /></label>
+              <label className="f">Email<input id="email" type="email" autoComplete="email" maxLength={120} required value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} /></label>
               {LIVE && svc === 'iv' && place === 'home' && <Address cls="f" d={addr} onChange={setAddr} />}
               {LIVE && <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} style={{ position: 'absolute', left: '-9999px' }} />}
               {/* Optional and unchecked by default (10DLC carrier rule), same terms as the contact form's service texts box */}
@@ -557,14 +564,14 @@ export default function IVTherapy() {
           </form>}
 
           {step === 'shots' && iv && <>
-            <p style={{ fontSize: 18 }}>{dripName(chosen)}, {longDate(iv.date)} at {clock(iv.at)}. Add a boost to the same visit, from {money(25)}.{plan && !plan.noBoost && ' Your plan covers one $25 boost.'}</p>
+            <p style={{ fontSize: 18 }}>{dripName(chosen)}, {longDate(iv.date)} at {clock(iv.at)}. {shots.length ? 'Check your add-ons, then book.' : <>Add a boost to the same visit, from {money(25)}.</>}{plan && !plan.noBoost && ' Your plan covers one $25 boost.'}</p>
             <div className="shots">{Object.keys(SHOTS).filter((s) => !(s === 'Vitamin C' && chosen.has.includes('High-dose vitamin C'))).map((s) => {
               const on = shots.includes(s);
               return <button key={s} className="shot" aria-pressed={on} onClick={() => setShots(on ? shots.filter((x) => x !== s) : [...shots, s])}>{chosen.has.includes(s) ? 'Extra ' + s.replace('Vitamin', 'vitamin').replace('Biotin', 'biotin').replace('Glutathione', 'glutathione') : s}<span>{(on ? 'Added, ' : '+ ') + money(SHOTS[s])}{IN_DRIP.includes(s) && ', goes in your drip'}</span></button>;
             })}</div>
             <Summary />
             {LIVE && <p style={{ marginBottom: 12 }}>Your time isn’t booked until you tap the button below{open2.deposit && ', add a card and pay the $75 deposit on the next page'}.</p>}
-            <div className="row"><button className="gold" disabled={busy} onClick={finish}>{LIVE ? (busy ? 'Booking…' : shots.length ? 'Add and book my visit' : 'No thanks, book my visit') : shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
+            <div className="row"><button className="gold" disabled={busy} onClick={finish}>{LIVE ? (busy ? 'Booking…' : shots.length ? 'Book my visit' : 'No thanks, book my visit') : shots.length ? 'Add to my visit' : 'No thanks'}</button><button className="line" onClick={() => change('iv')}>Change my time</button></div>
           </>}
 
           {step === 'health' && <form onSubmit={(e) => { e.preventDefault(); setFormDone(true); next('done'); }}>
@@ -581,7 +588,7 @@ export default function IVTherapy() {
 
           {step === 'done' && <>
             <Summary />
-            <p className="note">{LIVE ? <>You’re booked. Need to change it? Call <a href="tel:7183752167"><u>{PHONE}</u></a>.</> : BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</>}</p>
+            <p className="note">{LIVE ? <>You’re booked. See or move it under <a href="https://portal.bodytanandwellness.com/my"><u>My visits</u></a>, or call <a href="tel:7183752167"><u>{PHONE}</u></a>.</> : BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</>}</p>
             {iv && <p style={{ marginBottom: 18 }}>{LIVE ? 'You’ll fill in your health form with the nurse at your visit, and our clinician reviews it before your drip.' : formDone ? 'Health form filled in.' : <>Health form still to do. <button className="line" onClick={() => next('health')}>Fill it in now</button></>}</p>}
             {talk && !iv && <p style={{ marginBottom: 18 }}>We’ll call you at that time. Your {money(fee)} comes off your IV when you book it.</p>}
             <div className="row">{other && <button className="gold" onClick={addOther}>{other === 'spray' ? 'Add a spray tan' : 'Add an IV drip'}</button>}
