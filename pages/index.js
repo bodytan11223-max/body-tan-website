@@ -6,6 +6,7 @@ import ServiceIcon from '../components/ServiceIcon.js';
 export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false); // Services list in the phone menu
 
   useEffect(() => {
     const handleScroll = () => {
@@ -78,12 +79,18 @@ export default function Home() {
       .desktop-nav { display: none; }
       .mobile-menu-overlay {
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 2rem; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        gap: min(2rem, 3vh); position: fixed; top: 0; left: 0; right: 0; bottom: 0;
         background: rgba(248,243,238,0.98); z-index: 99; opacity: 0; pointer-events: none;
         transition: opacity 0.3s ease;
       }
       .mobile-menu-overlay.open { opacity: 1; pointer-events: all; }
-      .mobile-menu-overlay a {
+      .mobile-menu-overlay { justify-content: flex-start; overflow-y: auto; padding: 108px 0 2rem; }
+      .mobile-menu-overlay::before, .mobile-menu-overlay::after { content: ''; margin: auto; }
+      .mobile-services { background: none; border: 0; font-family: inherit; cursor: pointer; }
+      .mobile-services span { display: inline-block; width: 1.4rem; margin-right: -1.4rem; color: #865728; }
+      .mobile-sub { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin-top: -1.2rem; }
+      .mobile-menu-overlay .mobile-sub a { font-size: 1.05rem; color: #865728; padding: 0.7rem 2rem; }
+      .mobile-menu-overlay a, .mobile-services {
         font-size: 1.4rem; letter-spacing: 0.2em; color: #1a1a1a;
         text-transform: uppercase; padding: 0.5rem 2rem;
       }
@@ -121,10 +128,15 @@ export default function Home() {
       <div className={`mobile-menu-overlay${menuOpen ? ' open' : ''}`}>
         {['services', 'about', 'booking', 'contact'].map(id => (
           <React.Fragment key={id}>
-            <a href={`#${id}`} onClick={(e) => { e.preventDefault(); handleNavClick(id); }}>
+            {id === 'services' ? <>
+              <button type="button" className="mobile-services" aria-expanded={servicesOpen} aria-controls="mobile-sub" onClick={() => setServicesOpen(!servicesOpen)}>Services<span aria-hidden="true">{servicesOpen ? '−' : '+'}</span></button>
+              {servicesOpen && <div id="mobile-sub" className="mobile-sub">
+                {['Tanning Beds', 'Massage Chair', 'Spray Tanning'].map(name => <a key={name} href="#services" onClick={(e) => { e.preventDefault(); handleNavClick('services'); }}>{name}</a>)}
+                <a href="/IV">IV Drips</a>
+              </div>}
+            </> : <a href={`#${id}`} onClick={(e) => { e.preventDefault(); handleNavClick(id); }}>
               {id.charAt(0).toUpperCase() + id.slice(1)}
-            </a>
-            {id === 'services' && <a href="/IV">IV Drips</a>}
+            </a>}
           </React.Fragment>
         ))}
         <a href="https://portal.bodytanandwellness.com/my">Log in</a>

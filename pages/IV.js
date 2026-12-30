@@ -129,7 +129,8 @@ async function sendBooking() { /* connect the booking system here */ }
 
 const GROUPS = ['Everyday', 'Bounce back', 'Fasting and Recovery', 'Specialty'];
 export const HOME = process.env.NEXT_PUBLIC_HOME || '';
-export const PHONE = '718-375-2167';
+export const PHONE = '929-734-9858'; // the IV line; it rings at the salon. Everything that isn't IV uses SALON_PHONE.
+const SALON_PHONE = '718-375-2167';
 export const money = (n) => '$' + n;
 const clock = (m) => { const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
 const longDate = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -488,7 +489,7 @@ export default function IVTherapy({ test = false }) {
               </button>
             ))}
             {['All', 'Everyday'].includes(g) && <div className="card ask"><b>Just want the shot?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed.</small><small>Any of our shots can be added to an IV.</small><a className="gold" href="/IV/shots">See all shots</a></div>}
-            {['All', 'Specialty'].includes(g) && <div className="card ask"><b>Not sure which one?</b><small>{PHONED ? 'Talk to our medical provider by phone and find the right drip for you.' : 'Schedule a call with our medical provider and find the right drip for you.'}</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small>{PHONED ? <a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : <button className="gold" onClick={bookTalk}>Schedule a call</button>}</div>}
+            {['All', 'Specialty'].includes(g) && <div className="card ask"><b>Not sure which one?</b><small>{PHONED ? 'Talk to our medical provider by phone and find the right drip for you.' : 'Schedule a call with our medical provider and find the right drip for you.'}</small><small>The consultation is {money(fee)}, and all of it goes toward your IV.</small>{PHONED ? <a className="gold" href="tel:9297349858"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : <button className="gold" onClick={bookTalk}>Schedule a call</button>}</div>}
           </div>
         </div>)}
       </div></section>
@@ -516,7 +517,7 @@ export default function IVTherapy({ test = false }) {
           <ul>{open.has.map((h) => <li key={h}>{h}</li>)}</ul>
           {open.note && <p className="note">{open.note}</p>}
           {!open.consult && <div className="pairs"><b>{PHONED ? 'Pairs well with' : 'Pairs well with. Tap to add it to your visit.'}</b>{PAIRS[dripKey(open)].map((k) => SHOT_INFO.find((x) => x.id === k)).map((x) => PHONED ? <a key={x.id} href={'/IV/shots#' + x.id}>{x.name}<span>{money(SHOTS[x.name])}</span></a> : <AddOn key={x.id} x={x} d={open} shots={shots} setShots={setShots} line />)}</div>}
-          {PHONED ? <a className="gold" href="tel:7183752167"><span>Call to book, <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}{shots.length > 0 && ` with ${shots.length} add-on${shots.length > 1 ? 's' : ''}`}</button>}
+          {PHONED ? <a className="gold" href="tel:9297349858"><span>Call to book, <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a> : open.consult ? <button className="gold" onClick={bookTalk}>Schedule a consultation, {money(fee)}</button> : <button className="gold" onClick={() => choose(open.id)}>Book {open.name}{shots.length > 0 && ` with ${shots.length} add-on${shots.length > 1 ? 's' : ''}`}</button>}
           {(test ? open.id === 'hydrate' || HSA_DRIPS.includes(open.id) : HSA_ON && HSA_DRIPS.includes(open.id)) && <HsaBadge />}
         </>}
       </dialog>
@@ -526,7 +527,7 @@ export default function IVTherapy({ test = false }) {
         <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>{PHONED || step === 'pick' ? <>Book<em>Your Visit</em></> : step === 'shots' ? (shots.length ? 'Review your visit' : 'Add a bonus shot?') : step === 'health' ? 'Quick health form' : 'Your visit'}</h2>
         {PHONED ? <div className="box" style={{ textAlign: 'center' }}>
           <p style={{ fontSize: 18, marginBottom: 20 }}>Call us and we’ll set up your visit.</p>
-          <a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a>
+          <a className="gold" href="tel:9297349858"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a>
           <p style={{ marginTop: 20 }}>Mon–Thu 10am–8pm, Fri–Sun 10am–9pm<br />721 Avenue U, Brooklyn</p>
         </div> : <div className="box">
           {err && <p className="note" role="alert">{err}</p>}
@@ -549,7 +550,7 @@ export default function IVTherapy({ test = false }) {
                 <button type="button" className="tab" aria-pressed={place === 'salon'} onClick={() => { setPlace('salon'); setHour(null); }}>At the drip lounge</button>
                 <button type="button" className="tab" aria-pressed={place === 'home'} onClick={() => { setPlace('home'); setHour(null); }}>Home visit, + {money(HOME_FEE)}</button>
               </div>}
-              {LIVE && svc === 'spray' && <p className="note">To book this one, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</p>}
+              {LIVE && svc === 'spray' && <p className="note">To book this one, call <a href="tel:7183752167"><u>{SALON_PHONE}</u></a>.</p>}
               {month && (!LIVE || svc !== 'spray') && <>
                 <div className="mon">
                   <button type="button" aria-label="Previous month" disabled={offset === 0} onClick={() => setOffset(offset - 1)}>‹</button>
@@ -607,7 +608,7 @@ export default function IVTherapy({ test = false }) {
 
           {step === 'done' && <>
             <Summary />
-            <p className="note">{LIVE ? <>You’re booked. See or move it under <a href="https://portal.bodytanandwellness.com/my"><u>My visits</u></a>, or call <a href="tel:7183752167"><u>{PHONE}</u></a>.</> : BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:7183752167"><u>{PHONE}</u></a>.</>}</p>
+            <p className="note">{LIVE ? <>You’re booked. See or move it under <a href="https://portal.bodytanandwellness.com/my"><u>My visits</u></a>, or call <a href="tel:9297349858"><u>{PHONE}</u></a>.</> : BOOKING_LIVE ? 'Request received. We’ll call or text you to confirm.' : <>Online booking isn’t switched on yet, so nothing was sent. To book, call <a href="tel:9297349858"><u>{PHONE}</u></a>.</>}</p>
             {iv && <p style={{ marginBottom: 18 }}>{LIVE ? 'You’ll fill in your health form with the nurse at your visit, and our clinician reviews it before your drip.' : formDone ? 'Health form filled in.' : <>Health form still to do. <button className="line" onClick={() => next('health')}>Fill it in now</button></>}</p>}
             {talk && !iv && <p style={{ marginBottom: 18 }}>We’ll call you at that time. Your {money(fee)} comes off your IV when you book it.</p>}
             <div className="row">{other && <button className="gold" onClick={addOther}>{other === 'spray' ? 'Add a spray tan' : 'Add an IV drip'}</button>}
@@ -631,7 +632,7 @@ export default function IVTherapy({ test = false }) {
           </div>
           <div>
             <h3 style={{ fontSize: 24, marginBottom: 12 }}>Visit us</h3>
-            <p>721 Avenue U, Brooklyn, NY 11223<br />Mon–Thu 10am–8pm, Fri–Sun 10am–9pm<br /><a href="tel:7183752167"><u>{PHONE}</u></a></p>
+            <p>721 Avenue U, Brooklyn, NY 11223<br />Mon–Thu 10am–8pm, Fri–Sun 10am–9pm<br /><a href="tel:9297349858"><u>{PHONE}</u></a></p>
           </div>
         </div>
       </div></section>
