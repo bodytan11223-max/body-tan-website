@@ -25,6 +25,7 @@ export default function Terms() {
 
       <h2>3. Appointments and prices</h2>
       <p>Sending a message through our website does not book an appointment until we confirm it. Prices, services and hours may change. Any terms we give you when you buy a service or package also apply.</p>
+      <p><strong>Monthly IV packages:</strong> when you join online, we charge your card the package price that day, then the same price on the same day every month until you cancel. Cancel any time when you <a href="https://portal.bodytanandwellness.com/my">log in</a>, on your package page, or at <a href="tel:9297349858">929-734-9858</a>. Cancel before your next charge date and you won&rsquo;t be charged again. You can use your package through the end of the month you paid for. If the medical provider doesn&rsquo;t approve you for IVs, you get a full refund.</p>
 
       <h2>4. Services by other providers</h2>
       <p>Some services at our location may be provided by independent businesses. Where that is the case, that provider is responsible for its services and may have its own terms.</p>

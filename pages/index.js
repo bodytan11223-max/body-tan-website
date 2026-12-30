@@ -63,6 +63,8 @@ export default function Home() {
     .nav-sub a:hover { color: #C9935A; background: #F8F3EE; }
     input:focus, textarea:focus { outline: none; border-bottom-color: #C9935A !important; border-bottom-width: 2px !important; }
     .mobile-menu-overlay { display: none; }
+    .nav-small { display: none; align-items: center; gap: 0.75rem; }
+    .nav-small a { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: #1a1a1a; padding: 0.75rem 0.25rem; white-space: nowrap; }
     .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
     .hamburger span { display: block; width: 24px; height: 2px; background: #1a1a1a; margin: 5px 0; transition: all 0.3s ease; }
     .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -72,6 +74,7 @@ export default function Home() {
     
     @media (max-width: 900px) {
       .hamburger { display: block; }
+      .nav-small { display: flex; }
       .desktop-nav { display: none; }
       .mobile-menu-overlay {
         display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -124,6 +127,7 @@ export default function Home() {
             {id === 'services' && <a href="/IV">IV Drips</a>}
           </React.Fragment>
         ))}
+        <a href="https://portal.bodytanandwellness.com/my">Log in</a>
         <a href="#booking" className="mobile-menu-book" onClick={(e) => { e.preventDefault(); handleNavClick('booking'); }}>
           Book Now
         </a>
@@ -150,13 +154,17 @@ export default function Home() {
               <a href="#services">Tanning Beds</a><a href="#services">Massage Chair</a><a href="#services">Spray Tanning</a><a href="/IV">IV Drips</a>
             </div></div></div>;
           })}
+          <a href="https://portal.bodytanandwellness.com/my" className="nav-link" style={{ color: '#1a1a1a', fontSize: '0.72rem', letterSpacing: '0.22em', textTransform: 'uppercase', opacity: 0.8, fontWeight: 400, whiteSpace: 'nowrap' }}>Log in</a>
           <a href="#booking" className="btn-gold" style={{ background: 'linear-gradient(135deg, #C9935A, #A67840)', color: '#fff', padding: '0.75rem 1.6rem', fontSize: '0.72rem', letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 700, display: 'inline-block' }}>Book Now</a>
         </div>
 
-        {/* Hamburger */}
+        {/* Hamburger, with the log in link beside it on phones */}
+        <div className="nav-small">
+        <a href="https://portal.bodytanandwellness.com/my">Log in</a>
         <button className={`hamburger${menuOpen ? ' open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
           <span></span><span></span><span></span>
         </button>
+        </div>
       </nav>
 
       {/* Hero Section */}

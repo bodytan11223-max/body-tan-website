@@ -196,7 +196,7 @@ dialog ul{list-style:none;margin:14px 0 18px}dialog li{padding:9px 0;border-bott
 .sum{border-top:1px solid rgba(201,147,90,.4);padding-top:16px;margin:18px 0 22px}.sum div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}.sum .tot{font-size:22px;border-top:1px solid rgba(201,147,90,.2);margin-top:8px;padding-top:12px}
 .info{padding-block:72px}.info .cols{gap:48px;margin-top:24px}details{border-bottom:1px solid rgba(201,147,90,.4)}summary{cursor:pointer;padding:16px 0;font-size:17px}details p{padding-bottom:18px;color:#555}
 footer{background:#fff;padding-block:36px;text-align:center;font-size:14px;color:#666}footer img{height:80px;width:auto}footer p{max-width:72ch;margin:14px auto}
-@media(max-width:820px){.hero .in,.cols{grid-template-columns:minmax(0,1fr)}html .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:span 2}html .plans{grid-template-columns:minmax(0,1fr)!important}.plans>:last-child:nth-child(odd){grid-column:auto}.links a:not(.gold){display:none}}
+@media(max-width:820px){.hero .in,.cols{grid-template-columns:minmax(0,1fr)}html .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:span 2}html .plans{grid-template-columns:minmax(0,1fr)!important}.plans>:last-child:nth-child(odd){grid-column:auto}.links a:not(.gold):not(.in-link){display:none}.links{gap:14px}.in-link{white-space:nowrap;padding-block:14px}.links .gold{padding-inline:18px;white-space:nowrap}}
 @media(max-width:560px){html .grid:not(.plans){gap:10px}.card>:not(.pic){margin-inline:10px}.card b{font-size:18px}.card small{font-size:14px}.card .p{font-size:15px}.card{padding-bottom:18px}.ask{padding-block:28px}.grid:not(.plans)>.card:not(.ask):last-child:nth-child(odd) .pic{width:50%;margin-inline:auto}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.menu,.book,.info{padding-block:52px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 `;
@@ -456,7 +456,7 @@ export default function IVTherapy({ test = false }) {
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
-          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="/IV/shots">Shots</a><a href="#members">Membership</a><a href="#info">Questions</a>{LIVE && <a href="https://portal.bodytanandwellness.com/my">My visits</a>}
+          <a href={HOME + '/#services'}>All services</a><a href="#menu">IV menu</a><a href="/IV/shots">Shots</a><a href="#members">Membership</a><a href="#info">Questions</a><a className="in-link" href="https://portal.bodytanandwellness.com/my">Log in</a>
           <a href="#book" className="gold">Book now</a>
         </div>
       </div></nav>
@@ -501,7 +501,7 @@ export default function IVTherapy({ test = false }) {
           {PLANS.map((p) => <div key={p.id} className={'plan' + (p.top ? ' top' : '')}>
             <h3>{p.name}</h3><div className="big">{money(p.price)}<small> a month</small></div>
             <ul>{p.list.map((x) => <li key={x}>{x}</li>)}</ul><p className="sv">{p.save}</p>
-            {PHONED ? <a className={p.top ? 'gold' : 'line'} href="tel:7183752167">Call to join</a> : <button className={p.top ? 'gold' : 'line'} onClick={() => choosePlan(p)}>Choose {p.name}</button>}
+            {PHONED ? <a className={p.top ? 'gold' : 'line'} href={'https://portal.bodytanandwellness.com/join?plan=' + encodeURIComponent({ one: 'Monthly', two: 'Twice monthly', nad: 'NAD+ monthly', b12: 'Quick B12' }[p.id])}>Join online</a> : <button className={p.top ? 'gold' : 'line'} onClick={() => choosePlan(p)}>Choose {p.name}</button>}
           </div>)}
         </div>
         <p className="perks">Every plan: {PLAN_PERKS.map((x) => <span key={x}>{x}</span>)}</p>
@@ -625,7 +625,7 @@ export default function IVTherapy({ test = false }) {
             <details><summary>What if I don’t know which drip to get?</summary><p>{PHONED ? 'Call us and we’ll set up a phone consultation with our medical provider. It’s $100, paid when you book, and the full $100 comes off your IV. It’s free for plan members.' : 'Schedule a call with our medical provider. The consultation is $100, paid when you book, and the full $100 comes off your IV. Plan members sign in and book it free.'}</p></details>
             <details><summary>Can anyone get one?</summary><p>You need to be 18 or older. A clinician reviews your health history, medications and allergies first, and may recommend a different drip or none at all.</p></details>
             <details><summary>How long is an IV drip?</summary><p>Most drips take about 30 to 60 minutes. NAD+ runs from about an hour and a half to four hours, depending on the dose. Iron takes 30 to 60 minutes, plus at least 30 minutes of monitoring.</p></details>
-            <details><summary>How does membership work?</summary><p>You’re billed monthly for your plan. Unused drips roll over for one month, there’s no minimum, and you can cancel any time. The clinician still has to approve each drip.</p></details>
+            <details><summary>How does membership work?</summary><p>Your card is charged when you join, then on the same day every month until you cancel. There’s no minimum, and you can cancel any time when you <a href="https://portal.bodytanandwellness.com/my"><u>log in</u></a>. Unused drips roll over for one month. A medical provider has to approve you first. If they don’t, you get a full refund.</p></details>
             <details><summary>What’s your cancellation policy?</summary><p>You can cancel an IV free within 1 hour of booking it, or at least 12 hours before your visit. An IV booking takes a $75 deposit that goes toward your visit. If you cancel later than that, miss your visit or arrive more than 10 minutes late, you lose the deposit. A consultation is $100, paid when you book. Cancel it at least 12 hours ahead for a full refund. There’s no refund after that, for a call less than 12 hours away when you book, or if you miss the call.</p></details>
             <details><summary>Can I tan the same day?</summary><p>Ask the clinician before you tan. Some vitamins and medications can make skin more sensitive to UV.</p></details>
           </div>

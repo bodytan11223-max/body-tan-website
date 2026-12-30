@@ -32,11 +32,11 @@ export default function LegalPage({ title, description, children }) {
       </Head>
       <nav className="lg-nav">
         <a href="/"><img src="/logoo.png" alt="Body Tan And Wellness Center home" /></a>
-        <a href="/">Home</a>
+        <span style={{ display: 'flex', gap: '1.5rem' }}><a href="/">Home</a><a href="https://portal.bodytanandwellness.com/my">Log in</a></span>
       </nav>
       <main>
         <h1>{title}</h1>
-        <p>Last updated: December 26, 2026</p>
+        <p>Last updated: December 29, 2026</p>
         {children}
       </main>
       <footer>

@@ -35,7 +35,7 @@ export default function Shots() {
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
           <a href={HOME + '/#services'}>All services</a><a href="/IV#menu">IV menu</a><a href="/IV/shots">Shots</a><a href="/IV#members">Membership</a>
-          <a href="/IV#book" className="gold">Book now</a>
+          <a className="in-link" href="https://portal.bodytanandwellness.com/my">Log in</a><a href="/IV#book" className="gold">Book now</a>
         </div>
       </div></nav>
 
