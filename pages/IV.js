@@ -452,7 +452,7 @@ export default function IVTherapy({ test = false }) {
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </Head>
 
-      {test && <div className="pv wrap">{LIVE ? 'Test version. Please use made-up details only.' : <>Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</>}</div>}
+      {test && <div className="pv wrap">{LIVE ? 'Private test page. Card payments are real now. Please don’t book real clients here yet.' : <>Preview. Online booking isn’t on yet, and nothing you enter is sent or saved. To book, call {PHONE}.</>}</div>}
       <nav className="nav wrap"><div className="in">
         <a href={HOME + '/'}><img src="/logoo.png" alt="Body Tan and Wellness Center home" /></a>
         <div className="links">
