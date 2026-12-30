@@ -21,6 +21,6 @@ export default async function handler(req, res) {
     return res.status(r.status).json(out);
   } catch (e) {
     console.error('IV booking:', e.message);
-    return res.status(502).json({ error: 'Online booking isn’t working right now. Please call us.' });
+    return res.status(502).json({ error: 'Online booking isn’t working right now. Please call 929-734-9858.' });
   }
 }

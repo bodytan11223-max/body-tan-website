@@ -57,7 +57,7 @@ export default function Shots() {
               <em>{s.aka}</em><small>{s.line}</small>
             </button>
           ))}
-          <div className="card ask"><b>Just want B12?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed. The other prices are for shots added to an IV.</small><a className="gold" href="tel:7183752167"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a></div>
+          <div className="card ask"><b>Just want B12?</b><small>A B12 shot on its own is {money(B12_SHOT)}. No drip needed. The other prices are for shots added to an IV.</small><a className="gold" href="tel:9297349858"><span>Call <span style={{ whiteSpace: 'nowrap' }}>{PHONE}</span></span></a></div>
         </div>
         <p className="by">A clinician reviews your health history before any shot and may recommend a different one or none at all. Services provided by Abramov Wellness Family Health. Colors are for illustration.</p>
       </div></section>
